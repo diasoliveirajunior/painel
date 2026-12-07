@@ -162,7 +162,7 @@ const CORES = [
 const PADRAO = [
   { nome: 'YouTube', id: '111299001912' }, { nome: 'Netflix', id: '3201907018807' }, { nome: 'Prime Video', id: '3201910019365' },
   { nome: 'Disney+', id: '3201901017640' }, { nome: 'Crunchyroll', id: '3202302030097' }, { nome: 'Claro TV', id: '3202209028511' },
-  { nome: 'Mercado Play', busca: 'mercado' }, { nome: 'Apple TV', id: '3201807016597' }, { nome: 'HDMI', tecla: 'KEY_HDMI' },
+  { nome: 'Mercado Play', id: '3202502038731' }, { nome: 'Apple TV', id: '3201807016597' }, { nome: 'HDMI', tecla: 'KEY_HDMI' },
 ];
 const EXTRAS = [ { nome: 'HDMI 1', tecla: 'KEY_HDMI1' }, { nome: 'HDMI 2', tecla: 'KEY_HDMI2' }, { nome: 'HDMI 3', tecla: 'KEY_HDMI3' },
   { nome: 'HDMI 4', tecla: 'KEY_HDMI4' }, { nome: 'HDMI (alternar)', tecla: 'KEY_HDMI' }, { nome: 'Navegador', id: '3202010022079' },
@@ -170,7 +170,8 @@ const EXTRAS = [ { nome: 'HDMI 1', tecla: 'KEY_HDMI1' }, { nome: 'HDMI 2', tecla
   { nome: 'Samsung TV Plus', id: '3202006020992' }, { nome: 'Xbox', id: '3202203026799' }, { nome: 'GeForce NOW', id: '3202102023078' },
   { nome: 'SmartThings', id: '3202311033054' }, { nome: 'YouTube', id: '111299001912' }, { nome: 'Netflix', id: '3201907018807' },
   { nome: 'Prime Video', id: '3201910019365' }, { nome: 'Disney+', id: '3201901017640' }, { nome: 'Crunchyroll', id: '3202302030097' },
-  { nome: 'Claro TV', id: '3202209028511' }, { nome: 'Apple TV', id: '3201807016597' } ];
+  { nome: 'Claro TV', id: '3202209028511' }, { nome: 'Apple TV', id: '3201807016597' },
+  { nome: 'Mercado Play', id: '3202502038731' }, { nome: 'Globoplay', id: '3202501038112' } ];
 
 let menu = JSON.parse(localStorage.getItem('menu') || 'null') || PADRAO.map(x => ({ ...x }));
 let instalados = JSON.parse(localStorage.getItem('tv_apps') || '[]');   // [{id, nome}]
