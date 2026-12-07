@@ -65,6 +65,17 @@
   .info { align-items:flex-start; justify-content:flex-start; text-align:left; padding:20px 22px; font-size:17px; font-weight:600; color:#cfd6dc; gap:10px; cursor:default; }
   .info b { color:#fff; font-size:19px; }
   .info:active { transform:none; filter:none; }
+  #vTV2 { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0,1fr)); gap:12px; }
+  .gtv { grid-row:1 / span 2; background:linear-gradient(135deg,#1a73e8,#174ea6); border:none; color:#fff; gap:14px; }
+  .gtv svg { width:120px; height:120px; } .gtv .titulo { font-size:34px; } .gtv small { font-size:17px; }
+  .ghome { background:linear-gradient(135deg,#2b3038,#1e2024); }
+  .cfg label { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; }
+  .cfg input[type=text] { flex:1; background:#121212; color:#fff; border:1px solid var(--borda); border-radius:10px; padding:10px 12px; font-size:17px; }
+  .cfg input[type=checkbox] { width:24px; height:24px; accent-color:#1e8e3e; }
+  .cfg ol { margin:0; padding-left:22px; color:#cfd6dc; font-size:16px; line-height:1.5; }
+  .cfg .grupo { display:flex; flex-direction:column; gap:10px; background:#15171a; border:1px solid var(--borda); border-radius:14px; padding:12px 14px; }
+  .cfg .grupo b { font-size:16px; }
+  .cfg { overflow:auto; }
   /* janela de adicionar */
   .janela { position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:9; }
   .janela.aberta { display:flex; }
@@ -82,11 +93,12 @@
 <div class="raiz">
   <header>
     <h1>Casa</h1>
-    <div class="abas"><div class="aba ativa" data-vista="vTV">TV</div><div class="aba" data-vista="vRobo">Robô</div></div>
+    <div class="abas"><div class="aba ativa" data-vista="vTV" id="abaTV">TV</div><div class="aba" data-vista="vTV2" id="abaTV2">TV 2</div><div class="aba" data-vista="vRobo" id="abaRobo">Robô</div></div>
     <div class="estado"><span id="ponto" class="ponto"></span><span id="estado">Conectando à TV…</span></div>
     <div class="esp"></div>
     <div id="aviso" class="aviso"></div>
     <div id="editar" class="btn-editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Editar</span></div>
+    <div id="config" class="btn-editar" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
   </header>
 
   <!-- ================= TV ================= -->
@@ -119,6 +131,16 @@
     </div>
   </div>
 
+  <!-- ================= TV 2 (Android TV / Google TV) ================= -->
+  <div id="vTV2" class="vista">
+    <div class="t gtv" id="abrirGTV">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/><circle cx="12" cy="10.5" r="2.4"/></svg>
+      <span class="titulo" id="nomeTV2">TV 2</span><small>Abrir o controle remoto (app Google TV)</small>
+    </div>
+    <div class="t ghome" id="abrirGHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg><span>Google Home</span><small>controle alternativo</small></div>
+    <div class="t info"><b>Primeira vez</b><span>1. Abra o app Google TV</span><span>2. Toque em "Controle remoto"</span><span>3. Escolha a TV e digite o código que aparece nela</span></div>
+  </div>
+
   <!-- ================= Robô ================= -->
   <div id="vRobo" class="vista">
     <div class="t robo" id="abrirTuya">
@@ -142,10 +164,43 @@
   </div>
 </div>
 
+<div id="janCfg" class="janela">
+  <div class="caixa cfg">
+    <h2>Configurar</h2>
+    <div class="grupo">
+      <b>Abas que aparecem neste aparelho</b>
+      <label><input type="checkbox" id="cTV"> TV Samsung</label>
+      <label><input type="checkbox" id="cTV2"> TV 2 (Android TV / Google TV)</label>
+      <label><input type="checkbox" id="cRobo"> Robô aspirador</label>
+    </div>
+    <div class="grupo">
+      <b>Nomes e endereço</b>
+      <label>Nome da TV Samsung <input type="text" id="nTV"></label>
+      <label>Endereço da TV Samsung <input type="text" id="ipTV" inputmode="decimal" placeholder="192.168.1.134"></label>
+      <label>Nome da TV 2 <input type="text" id="nTV2"></label>
+    </div>
+    <div class="grupo">
+      <b>Primeira vez com a TV Samsung (neste aparelho)</b>
+      <ol>
+        <li>Celular/tablet no mesmo Wi-Fi da TV, usando o Chrome.</li>
+        <li>Toque em <a href="#" id="linkCert" style="color:#7cc4ff">autorizar o certificado da TV</a> → <i>Avançadas</i> → <i>Ir para (não seguro)</i> → volte.</li>
+        <li>Se o Chrome perguntar sobre "dispositivos da rede local", toque em <i>Permitir</i>.</li>
+        <li>Com a TV ligada, toque no botão <b>TV</b> e aceite o pedido na tela da TV com o controle.</li>
+        <li>No menu do Chrome, toque em <i>Instalar app</i> para criar o atalho "Casa".</li>
+      </ol>
+    </div>
+    <div class="linha">
+      <div class="btn-editar" id="cfgFechar">Cancelar</div>
+      <div class="btn-editar ativo" id="cfgSalvar">Salvar</div>
+    </div>
+  </div>
+</div>
+
 <script>
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
-const TV = '192.168.1.134';
+const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
+const CFG = Object.assign({ tv: true, tv2: true, robo: true, nTV: 'TV', nTV2: 'TV 2' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
 let ws = null, pronto = false, fila = [], esperar = false;
@@ -227,7 +282,37 @@ document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
   document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b === a));
   document.querySelectorAll('.vista').forEach(v => v.classList.toggle('ativa', v.id === a.dataset.vista));
   $('editar').style.visibility = a.dataset.vista === 'vTV' ? 'visible' : 'hidden';
+  localStorage.setItem('aba', a.id);
 });
+function aplicarCfg() {
+  $('abaTV').style.display = CFG.tv ? '' : 'none'; $('abaTV2').style.display = CFG.tv2 ? '' : 'none'; $('abaRobo').style.display = CFG.robo ? '' : 'none';
+  $('abaTV').textContent = CFG.nTV || 'TV'; $('abaTV2').textContent = CFG.nTV2 || 'TV 2'; $('nomeTV2').textContent = CFG.nTV2 || 'TV 2';
+  const vis = [...document.querySelectorAll('.aba')].filter(a => a.style.display !== 'none');
+  const salva = $(localStorage.getItem('aba') || '');
+  (vis.includes(salva) ? salva : vis[0] || $('abaTV')).click();
+}
+$('config').onclick = () => {
+  $('cTV').checked = CFG.tv; $('cTV2').checked = CFG.tv2; $('cRobo').checked = CFG.robo;
+  $('nTV').value = CFG.nTV; $('nTV2').value = CFG.nTV2; $('ipTV').value = TV;
+  $('janCfg').classList.add('aberta');
+};
+$('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
+$('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
+$('cfgSalvar').onclick = () => {
+  Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked,
+    nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV 2' });
+  if (!CFG.tv && !CFG.tv2 && !CFG.robo) CFG.tv = true;
+  localStorage.setItem('cfg', JSON.stringify(CFG));
+  const ip = $('ipTV').value.trim();
+  if (ip && ip !== TV) { localStorage.setItem('tv_ip', ip); localStorage.removeItem('tv_token'); location.reload(); return; }
+  $('janCfg').classList.remove('aberta'); aplicarCfg();
+};
+function abrirAppAndroid(pacote) {
+  location.href = 'intent://#Intent;package=' + pacote + ';S.browser_fallback_url=' +
+    encodeURIComponent('https://play.google.com/store/apps/details?id=' + pacote) + ';end';
+}
+$('abrirGTV').onclick = () => abrirAppAndroid('com.google.android.videos');
+$('abrirGHome').onclick = () => abrirAppAndroid('com.google.android.apps.chromecast.app');
 
 // ---------- conexão com a TV ----------
 function estado(txt, cls) { $('estado').textContent = txt; $('ponto').className = 'ponto ' + (cls || ''); }
@@ -290,7 +375,8 @@ $('abrirTuya').addEventListener('click', () => {
   location.href = 'intent://#Intent;package=com.tuya.smart;S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=com.tuya.smart') + ';end';
 });
-resolver(); desenharMenu(); conectar();
+resolver(); desenharMenu(); aplicarCfg();
+if (CFG.tv) conectar(); else estado('');
 </script>
 </body>
 </html>
