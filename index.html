@@ -161,12 +161,16 @@ const CORES = [
 ];
 const PADRAO = [
   { nome: 'YouTube', id: '111299001912' }, { nome: 'Netflix', id: '3201907018807' }, { nome: 'Prime Video', id: '3201910019365' },
-  { nome: 'Disney+', id: '3201901017640' }, { nome: 'Crunchyroll', busca: 'crunchyroll' }, { nome: 'Claro TV', busca: 'claro' },
+  { nome: 'Disney+', id: '3201901017640' }, { nome: 'Crunchyroll', id: '3202302030097' }, { nome: 'Claro TV', id: '3202209028511' },
   { nome: 'Mercado Play', busca: 'mercado' }, { nome: 'Apple TV', id: '3201807016597' }, { nome: 'HDMI', tecla: 'KEY_HDMI' },
 ];
 const EXTRAS = [ { nome: 'HDMI 1', tecla: 'KEY_HDMI1' }, { nome: 'HDMI 2', tecla: 'KEY_HDMI2' }, { nome: 'HDMI 3', tecla: 'KEY_HDMI3' },
   { nome: 'HDMI 4', tecla: 'KEY_HDMI4' }, { nome: 'HDMI (alternar)', tecla: 'KEY_HDMI' }, { nome: 'Navegador', id: '3202010022079' },
-  { nome: 'Paramount+', id: '3202110025305' }, { nome: 'HBO Max', id: '3202301029760' }, { nome: 'Spotify', id: '3201606009684' } ];
+  { nome: 'Paramount+', id: '3202110025305' }, { nome: 'HBO Max', id: '3202301029760' }, { nome: 'Spotify', id: '3201606009684' },
+  { nome: 'Samsung TV Plus', id: '3202006020992' }, { nome: 'Xbox', id: '3202203026799' }, { nome: 'GeForce NOW', id: '3202102023078' },
+  { nome: 'SmartThings', id: '3202311033054' }, { nome: 'YouTube', id: '111299001912' }, { nome: 'Netflix', id: '3201907018807' },
+  { nome: 'Prime Video', id: '3201910019365' }, { nome: 'Disney+', id: '3201901017640' }, { nome: 'Crunchyroll', id: '3202302030097' },
+  { nome: 'Claro TV', id: '3202209028511' }, { nome: 'Apple TV', id: '3201807016597' } ];
 
 let menu = JSON.parse(localStorage.getItem('menu') || 'null') || PADRAO.map(x => ({ ...x }));
 let instalados = JSON.parse(localStorage.getItem('tv_apps') || '[]');   // [{id, nome}]
@@ -174,8 +178,9 @@ let editando = false;
 
 function cor(nome) { for (const [re, c] of CORES) if (re.test(nome)) return c; return '#2b3038;border:1px solid #4a505a'; }
 function salvar() { localStorage.setItem('menu', JSON.stringify(menu)); }
-function resolver() {          // preenche IDs dos itens "busca" com a lista da TV
+function resolver() {          // preenche IDs dos itens "busca" (lista da TV ou catálogo conhecido)
   let mudou = false;
+  menu.forEach(m => { if (!m.id && !m.tecla) { const e = EXTRAS.find(x => x.id && x.nome.toLowerCase() === m.nome.toLowerCase()); if (e) { m.id = e.id; mudou = true; } } });
   menu.forEach(m => { if (!m.id && m.busca) { const a = instalados.find(a => a.nome.toLowerCase().includes(m.busca)); if (a) { m.id = a.id; mudou = true; } } });
   if (mudou) salvar();
 }
