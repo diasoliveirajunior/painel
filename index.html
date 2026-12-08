@@ -141,7 +141,7 @@
       <span class="titulo" id="nomeTV2">TV 2</span><small>Abrir o controle remoto (app Google TV)</small>
     </div>
     <div class="t ghome" id="abrirGHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg><span>Google Home</span><small>controle alternativo</small></div>
-    <div class="t info"><b>Primeira vez</b><span>1. Abra o app Google TV</span><span>2. Toque em "Controle remoto"</span><span>3. Escolha a TV e digite o código que aparece nela</span></div>
+    <div class="t info"><b>Primeira vez</b><span>1. Toque no botão da TV ao lado</span><span>2. No Google TV, toque em "TV nearby" (canto de baixo)</span><span>3. Escolha a TV; se pedir, digite o código que aparece nela</span></div>
   </div>
 
   <!-- ================= Robô ================= -->
@@ -328,7 +328,12 @@ function abrirAppAndroid(pacote) {
   location.href = 'intent://#Intent;package=' + pacote + ';S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=' + pacote) + ';end';
 }
-$('abrirGTV').onclick = () => abrirAppAndroid('com.google.android.videos');
+// O Chrome só abre apps por links "navegáveis" (BROWSABLE); a tela inicial do Google TV não é,
+// então usamos o link oficial tv.google.com, que abre o app direto (sem janela de escolha).
+$('abrirGTV').onclick = () => {
+  location.href = 'intent://tv.google.com/#Intent;scheme=https;package=com.google.android.videos;S.browser_fallback_url=' +
+    encodeURIComponent('https://play.google.com/store/apps/details?id=com.google.android.videos') + ';end';
+};
 $('abrirCam').onclick = () => window.open(`http://${CFG.ipCam || '192.168.1.115'}/video/mjpg.cgi`, '_blank');
 $('abrirGHome').onclick = () => abrirAppAndroid('com.google.android.apps.chromecast.app');
 
