@@ -65,9 +65,8 @@
   .info { align-items:flex-start; justify-content:flex-start; text-align:left; padding:20px 22px; font-size:17px; font-weight:600; color:#cfd6dc; gap:10px; cursor:default; }
   .info b { color:#fff; font-size:19px; }
   .info:active { transform:none; filter:none; }
-  #vTV2 { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0,1fr)); gap:12px; }
-  .gtv { grid-row:1 / span 2; background:linear-gradient(135deg,#1a73e8,#174ea6); border:none; color:#fff; gap:14px; }
-  .gtv svg { width:120px; height:120px; } .gtv .titulo { font-size:34px; } .gtv small { font-size:17px; }
+  #vTV2 { grid-template-columns: 1fr 3fr 1.25fr; grid-template-rows: repeat(3, minmax(0,1fr)); gap:12px; }
+  #apps2 { grid-column:2; grid-row:1 / span 3; display:grid; grid-template-columns:repeat(3, 1fr); grid-auto-rows:minmax(0,1fr); gap:12px; min-height:0; }
   #vCam { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0,1fr)); gap:12px; }
   .cam { grid-row:1 / span 2; background:linear-gradient(135deg,#0f9d8a,#0b6e63); border:none; color:#fff; gap:14px; }
   .cam svg { width:120px; height:120px; } .cam .titulo { font-size:34px; } .cam small { font-size:17px; }
@@ -136,12 +135,32 @@
 
   <!-- ================= TV 2 (Android TV / Google TV) ================= -->
   <div id="vTV2" class="vista">
-    <div class="t gtv" id="abrirGTV">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/><circle cx="12" cy="10.5" r="2.4"/></svg>
-      <span class="titulo" id="nomeTV2">TV 2</span><small>Abrir o controle remoto (app Google TV)</small>
+    <div class="t liga" data-k="power">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+      <span id="nomeTV2">TV 2</span><small>liga / desliga</small>
     </div>
-    <div class="t ghome" id="abrirGHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg><span>Google Home</span><small>controle alternativo</small></div>
-    <div class="t info"><b>Primeira vez</b><span>1. Toque no botão da TV ao lado</span><span>2. No Google TV, toque em "TV nearby" (canto de baixo)</span><span>3. Escolha a TV; se pedir, digite o código que aparece nela</span></div>
+    <div class="duo">
+      <div class="t" data-k="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 9v4m-2-2 2 2 2-2"/></svg><small>Entrada</small></div>
+      <div class="t" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-6h4v6"/></svg><small>Início</small></div>
+    </div>
+    <div id="apps2"></div>
+    <div class="controle">
+      <div class="t" data-k="volup" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9v6m-3-3h6"/></svg></div>
+      <div class="t" data-k="up" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></div>
+      <div class="t" data-k="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m16 9 5 6m0-6-5 6"/></svg></div>
+      <div class="t" data-k="left" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></div>
+      <div class="t ok-btn" data-k="ok">OK</div>
+      <div class="t" data-k="right" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="t" data-k="voldown" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M15 12h6"/></svg></div>
+      <div class="t" data-k="down" data-rep="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="t" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></div>
+      <div class="t" data-k="chup"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 6l8 10H4z"/></svg></div>
+      <div class="t" data-k="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l8-7zM14 5h3v14h-3zM19 5h2v14h-2z"/></svg></div>
+      <div class="t" data-k="chdown"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 18 4 8h16z"/></svg></div>
+      <div class="t" data-k="rew" data-rep="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg></div>
+      <div class="t" data-k="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+      <div class="t" data-k="ff" data-rep="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></div>
+    </div>
   </div>
 
   <!-- ================= Robô ================= -->
@@ -192,6 +211,7 @@
       <label>Nome da TV Samsung <input type="text" id="nTV"></label>
       <label>Endereço da TV Samsung <input type="text" id="ipTV" inputmode="decimal" placeholder="192.168.1.134"></label>
       <label>Nome da TV 2 <input type="text" id="nTV2"></label>
+      <label>Chave do ajudante (TV 2) <input type="text" id="tkTV2" autocomplete="off" spellcheck="false" placeholder="aparece no Termux"></label>
       <label>Nome da câmera <input type="text" id="nCam"></label>
       <label>Endereço da câmera <input type="text" id="ipCam" inputmode="decimal" placeholder="192.168.1.115"></label>
     </div>
@@ -219,7 +239,7 @@ const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
 const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-let ws = null, pronto = false, fila = [], esperar = false;
+let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
 // "busca": o ID real é achado pelo nome na lista de apps instalados que a TV devolve.
@@ -297,8 +317,11 @@ $('editar').onclick = () => { editando = !editando; document.body.classList.togg
 document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
   document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b === a));
   document.querySelectorAll('.vista').forEach(v => v.classList.toggle('ativa', v.id === a.dataset.vista));
-  $('editar').style.visibility = a.dataset.vista === 'vTV' ? 'visible' : 'hidden';
-  localStorage.setItem('aba', a.id);
+  $('editar').style.visibility = a.dataset.vista === 'vTV' || a.dataset.vista === 'vTV2' ? 'visible' : 'hidden';
+  localStorage.setItem('aba', a.id); abaAtual = a.dataset.vista;
+  if (abaAtual === 'vTV2') status2();
+  else if (abaAtual === 'vTV' && CFG.tv) estado(pronto ? 'TV conectada' : 'Conectando à TV…', pronto ? 'ok' : '');
+  else estado('');
 });
 function aplicarCfg() {
   $('abaTV').style.display = CFG.tv ? '' : 'none'; $('abaTV2').style.display = CFG.tv2 ? '' : 'none'; $('abaRobo').style.display = CFG.robo ? '' : 'none'; $('abaCam').style.display = CFG.cam ? '' : 'none';
@@ -310,7 +333,7 @@ function aplicarCfg() {
 }
 $('config').onclick = () => {
   $('cTV').checked = CFG.tv; $('cTV2').checked = CFG.tv2; $('cRobo').checked = CFG.robo; $('cCam').checked = CFG.cam; $('nCam').value = CFG.nCam; $('ipCam').value = CFG.ipCam;
-  $('nTV').value = CFG.nTV; $('nTV2').value = CFG.nTV2; $('ipTV').value = TV;
+  $('nTV').value = CFG.nTV; $('nTV2').value = CFG.nTV2; $('ipTV').value = TV; $('tkTV2').value = localStorage.getItem('tv2_token') || '';
   $('janCfg').classList.add('aberta');
 };
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
@@ -320,6 +343,7 @@ $('cfgSalvar').onclick = () => {
     nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV 2' });
   if (!CFG.tv && !CFG.tv2 && !CFG.robo && !CFG.cam) CFG.tv = true;
   localStorage.setItem('cfg', JSON.stringify(CFG));
+  const tk2 = $('tkTV2').value.trim(); if (tk2) localStorage.setItem('tv2_token', tk2); else localStorage.removeItem('tv2_token');
   const ip = $('ipTV').value.trim();
   if (ip && ip !== TV) { localStorage.setItem('tv_ip', ip); localStorage.removeItem('tv_token'); location.reload(); return; }
   $('janCfg').classList.remove('aberta'); aplicarCfg();
@@ -328,22 +352,117 @@ function abrirAppAndroid(pacote) {
   location.href = 'intent://#Intent;package=' + pacote + ';S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=' + pacote) + ';end';
 }
-// O Chrome só abre apps por links "navegáveis" (BROWSABLE); a tela inicial do Google TV não é,
-// então usamos o link oficial tv.google.com, que abre o app direto (sem janela de escolha).
-$('abrirGTV').onclick = () => {
+// Reserva: o Chrome só abre apps por links "navegáveis" (BROWSABLE); tv.google.com abre o app Google TV direto.
+function abrirGTV() {
   location.href = 'intent://tv.google.com/#Intent;scheme=https;package=com.google.android.videos;S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=com.google.android.videos') + ';end';
-};
+}
 $('abrirCam').onclick = () => window.open(`http://${CFG.ipCam || '192.168.1.115'}/video/mjpg.cgi`, '_blank');
-$('abrirGHome').onclick = () => abrirAppAndroid('com.google.android.apps.chromecast.app');
+
+// ---------- TV 2 (Google TV) ----------
+// O tablet roda um ajudante no Termux (127.0.0.1:8765) que fala com a TV por ADB na rede de casa.
+// Só aceita pedidos deste site e com a chave (X-Token); nada sai da casa.
+const AJ = 'http://127.0.0.1:8765';
+const PKG = {
+  'com.google.android.youtube.tv': ['YouTube', '#ff0000'], 'com.netflix.ninja': ['Netflix', '#000;border:2px solid #e50914;color:#e50914'],
+  'com.amazon.amazonvideo.livingroom': ['Prime Video', '#00a8e1'], 'com.disney.disneyplus': ['Disney+', 'linear-gradient(135deg,#0b1e5b,#1d4ed8)'],
+  'com.globo.globotv': ['Globoplay', 'linear-gradient(135deg,#ff2b2b,#ff7a00)'], 'com.wbd.stream': ['Max', 'linear-gradient(135deg,#2a0c5e,#5b2bd6)'],
+  'com.hbo.hbonow': ['Max', 'linear-gradient(135deg,#2a0c5e,#5b2bd6)'], 'com.spotify.tv.android': ['Spotify', '#1db954'],
+  'com.crunchyroll.crunchyroid': ['Crunchyroll', '#f47521'], 'com.cbs.ott': ['Paramount+', '#0064ff'],
+  'com.apple.atve.androidtv.appletv': ['Apple TV', '#111;border:1px solid #555'], 'tv.pluto.android': ['Pluto TV', '#2b3038;border:1px solid #fff200'],
+  'com.google.android.youtube.tvmusic': ['YouTube Music', '#ff0000'], 'com.google.android.youtube.tvkids': ['YouTube Kids', '#ff0000'],
+  'com.claro.clarotvplus': ['Claro TV+', '#da291c'], 'com.mercadolibre.mercadoplay': ['Mercado Play', 'linear-gradient(135deg,#ffe600,#f5c400);color:#2d3277;text-shadow:none'],
+  'com.google.android.tvrecommendations': null,
+};
+const ORDEM2 = ['com.google.android.youtube.tv', 'com.netflix.ninja', 'com.amazon.amazonvideo.livingroom', 'com.disney.disneyplus',
+  'com.globo.globotv', 'com.wbd.stream', 'com.hbo.hbonow', 'com.spotify.tv.android', 'com.crunchyroll.crunchyroid', 'com.cbs.ott', 'com.apple.atve.androidtv.appletv'];
+let apps2 = JSON.parse(localStorage.getItem('tv2_apps') || '[]');      // pacotes instalados na TV
+let menu2 = JSON.parse(localStorage.getItem('menu2') || 'null');      // [pacote | '@gtv']
+let ok2 = false;
+const nome2 = p => p === '@gtv' ? 'Controle Google TV' : (PKG[p] ? PKG[p][0] : p.split('.').filter(s => !/^(com|br|tv|android|google|app|apps)$/.test(s)).pop() || p);
+const cor2 = p => p === '@gtv' ? 'linear-gradient(135deg,#1a73e8,#174ea6)' : (PKG[p] ? PKG[p][1] : '#2b3038;border:1px solid #4a505a');
+
+function aj(caminho) {
+  const tk = localStorage.getItem('tv2_token') || '';
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000);
+  return fetch(AJ + caminho, { headers: { 'X-Token': tk }, signal: c.signal })
+    .then(r => { clearTimeout(t); if (r.status === 403) throw new Error('chave'); return r.json(); });
+}
+function erro2(e) {
+  ok2 = false;
+  if (e && e.message === 'chave') estado('Chave do ajudante errada — confira em Configurar', 'erro');
+  else estado('Ajudante desligado — abra o app Termux no tablet', 'erro');
+}
+function status2() {
+  if (!localStorage.getItem('tv2_token')) { estado('Coloque a chave do ajudante em Configurar', 'erro'); return; }
+  estado('Conectando à ' + (CFG.nTV2 || 'TV 2') + '…');
+  aj('/status').then(r => {
+    ok2 = !!r.ok; estado(r.ok ? (CFG.nTV2 || 'TV 2') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro');
+    if (r.ok && !apps2.length) carregarApps2();
+  }).catch(erro2);
+}
+function carregarApps2() {
+  return aj('/apps').then(r => {
+    if (r.ok && Array.isArray(r.apps)) { apps2 = r.apps.filter(p => PKG[p] !== null).sort(); localStorage.setItem('tv2_apps', JSON.stringify(apps2)); if (!menu2) padrao2(); desenhar2(); }
+  }).catch(() => {});
+}
+function padrao2() { menu2 = ORDEM2.filter(p => apps2.includes(p)).slice(0, 8); menu2.push('@gtv'); salvar2(); }
+function salvar2() { localStorage.setItem('menu2', JSON.stringify(menu2)); }
+function tecla2(k) {
+  if (navigator.vibrate) navigator.vibrate(15);
+  aj('/key?k=' + k).then(r => { if (!r.ok) estado('TV: ' + r.msg, 'erro'); else if (!ok2) { ok2 = true; estado((CFG.nTV2 || 'TV 2') + ' conectada', 'ok'); } }).catch(erro2);
+}
+function app2(p) {
+  if (p === '@gtv') { abrirGTV(); return; }
+  estado('Abrindo ' + nome2(p) + '…');
+  aj('/app?p=' + encodeURIComponent(p)).then(r => estado(r.ok ? nome2(p) + ' aberto na TV' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro')).catch(erro2);
+}
+function desenhar2() {
+  const box = $('apps2'); box.innerHTML = '';
+  const lista2 = menu2 || ['@gtv'];
+  lista2.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 't app';
+    el.style.cssText = 'background:' + cor2(p);
+    el.innerHTML = `<span>${nome2(p)}</span>` + (p === '@gtv' ? '<small>reserva</small>' : '') + '<div class="x">×</div>';
+    el.addEventListener('click', () => { if (editando) { menu2 = lista2.filter((_, j) => j !== i); salvar2(); desenhar2(); return; } app2(p); });
+    toque(el); box.appendChild(el);
+  });
+  const mais = document.createElement('div'); mais.className = 't mais';
+  mais.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><small>Adicionar</small>';
+  mais.addEventListener('click', janela2); box.appendChild(mais);
+}
+function janela2() {
+  carregarApps2();
+  const lista = $('lista'); lista.innerHTML = '';
+  const fontes = apps2.slice().sort((a, b) => nome2(a).localeCompare(nome2(b))).concat(['@gtv']);
+  fontes.forEach(p => {
+    const el = document.createElement('div'); el.className = 'item' + ((menu2 || []).includes(p) ? ' ja' : ''); el.textContent = nome2(p);
+    el.addEventListener('click', () => { (menu2 = menu2 || []).push(p); salvar2(); desenhar2(); $('janela').classList.remove('aberta'); });
+    lista.appendChild(el);
+  });
+  $('subJanela').textContent = apps2.length ? `${apps2.length} apps instalados na ${CFG.nTV2 || 'TV 2'}` : 'Conecte a TV para listar os apps instalados';
+  $('janela').classList.add('aberta');
+}
+// Teclas: toque envia uma vez; segurar (volume, setas, avançar) repete.
+document.querySelectorAll('[data-k]').forEach(el => {
+  let t1 = null, t2 = null;
+  const parar = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; el.classList.remove('toque'); };
+  el.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); el.classList.add('toque'); tecla2(el.dataset.k);
+    if (el.dataset.rep) t1 = setTimeout(() => { t2 = setInterval(() => tecla2(el.dataset.k), 220); }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, parar));
+  el.addEventListener('contextmenu', ev => ev.preventDefault());
+});
 
 // ---------- conexão com a TV ----------
+function estadoS(txt, cls) { if (abaAtual === 'vTV') estado(txt, cls); }
 function estado(txt, cls) { $('estado').textContent = txt; $('ponto').className = 'ponto ' + (cls || ''); }
 function aviso(html) { const a = $('aviso'); a.innerHTML = html || ''; a.style.display = html ? 'block' : 'none'; }
 function conectar() {
   const tk = localStorage.getItem('tv_token');
   const url = `wss://${TV}:8002/api/v2/channels/samsung.remote.control?name=${NOME}` + (tk ? `&token=${tk}` : '');
-  pronto = false; esperar = false; estado(tk ? 'Conectando à TV…' : 'Aceite o pedido na tela da TV…');
+  pronto = false; esperar = false; estadoS(tk ? 'Conectando à TV…' : 'Aceite o pedido na tela da TV…');
   try { ws = new WebSocket(url); } catch (e) { falha(); return; }
   let abriu = false;
   ws.onopen = () => { abriu = true; };
@@ -351,7 +470,7 @@ function conectar() {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.event === 'ms.channel.connect') {
       if (m.data && m.data.token) localStorage.setItem('tv_token', m.data.token);
-      pronto = true; aviso(''); estado('TV conectada', 'ok');
+      pronto = true; aviso(''); estadoS('TV conectada', 'ok');
       fila.splice(0).forEach(f => ws.send(f));
       pedirApps();
     } else if (m.event === 'ed.installedApp.get') {
@@ -361,16 +480,16 @@ function conectar() {
         localStorage.setItem('tv_apps', JSON.stringify(instalados)); resolver(); desenharMenu();
       }
     } else if (m.event === 'ms.channel.unauthorized') {
-      esperar = true; localStorage.removeItem('tv_token'); estado('TV recusou — toque em TV para pedir de novo', 'erro');
+      esperar = true; localStorage.removeItem('tv_token'); estadoS('TV recusou — toque em TV para pedir de novo', 'erro');
     } else if (m.event === 'ms.channel.timeOut') {
-      esperar = true; estado('Ligue a TV e toque em TV para autorizar', 'erro');
+      esperar = true; estadoS('Ligue a TV e toque em TV para autorizar', 'erro');
     }
   };
   ws.onerror = () => { if (!abriu) falha(); };
-  ws.onclose = () => { pronto = false; if (abriu && !esperar) { estado('TV desconectada — reconectando…'); setTimeout(conectar, 3000); } };
+  ws.onclose = () => { pronto = false; if (abriu && !esperar) { estadoS('TV desconectada — reconectando…'); setTimeout(conectar, 3000); } };
 }
 function falha() {
-  estado('Sem conexão com a TV', 'erro');
+  estadoS('Sem conexão com a TV', 'erro');
   aviso(`Autorize o certificado da TV: <a href="https://${TV}:8002/api/v2/" target="_blank">abrir</a> → Avançadas → Ir para (não seguro). Depois volte aqui.`);
   setTimeout(conectar, 8000);
 }
@@ -383,7 +502,7 @@ function tecla(k) { enviar({ method: 'ms.remote.control', params: { Cmd: 'Click'
 // Abrir app: a TV 2024 ignora 'ed.apps.launch' pelo WebSocket, mas aceita POST na API REST (HTTPS, mesmo certificado).
 function abrirApp(id) {
   fetch(`https://${TV}:8002/api/v2/applications/${id}`, { method: 'POST', mode: 'no-cors' })
-    .then(() => estado('App enviado à TV', 'ok')).catch(() => falha());
+    .then(() => estadoS('App enviado à TV', 'ok')).catch(() => falha());
 }
 function pedirApps() { if (pronto) enviar({ method: 'ms.channel.emit', params: { event: 'ed.installedApp.get', to: 'host' } }); }
 
@@ -398,8 +517,8 @@ $('abrirTuya').addEventListener('click', () => {
   location.href = 'intent://#Intent;package=com.tuya.smart;S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=com.tuya.smart') + ';end';
 });
-resolver(); desenharMenu(); aplicarCfg();
-if (CFG.tv) conectar(); else estado('');
+resolver(); desenharMenu(); desenhar2(); aplicarCfg();
+if (CFG.tv) conectar();
 </script>
 </body>
 </html>
