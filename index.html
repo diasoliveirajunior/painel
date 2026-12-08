@@ -65,8 +65,27 @@
   .info { align-items:flex-start; justify-content:flex-start; text-align:left; padding:20px 22px; font-size:17px; font-weight:600; color:#cfd6dc; gap:10px; cursor:default; }
   .info b { color:#fff; font-size:19px; }
   .info:active { transform:none; filter:none; }
-  #vTV2 { grid-template-columns: 1fr 3fr 1.25fr; grid-template-rows: repeat(3, minmax(0,1fr)); gap:12px; }
+  #vTV2 { grid-template-columns: 1fr 3fr 1.25fr; grid-template-rows: repeat(3, minmax(0,1fr)) auto; gap:12px; }
   #apps2 { grid-column:2; grid-row:1 / span 3; display:grid; grid-template-columns:repeat(3, 1fr); grid-auto-rows:minmax(0,1fr); gap:12px; min-height:0; }
+  #vTV2 .controle { grid-row:1 / -1; }
+  /* barra do vídeo (aparece quando algo está tocando na TV 2) */
+  #midia2 { grid-column:1 / span 2; grid-row:4; display:none; align-items:center; gap:12px; background:var(--tile); border:1px solid var(--borda); border-radius:22px; padding:10px 14px; }
+  #midia2.ativa { display:flex; }
+  #midia2 .mb { flex:none; width:64px; height:64px; border-radius:18px; background:#2b3038; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; font-weight:700; cursor:pointer; }
+  #midia2 .mb svg { width:26px; height:26px; }
+  #midia2 .mb:active { filter:brightness(1.4); transform:scale(.95); }
+  #midia2 .meio { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+  #midia2 .tit { font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #midia2 .linha2 { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; color:var(--sub); }
+  #midia2 .linha2 b { color:var(--txt); min-width:70px; font-variant-numeric:tabular-nums; }
+  #barra2 { flex:1; -webkit-appearance:none; appearance:none; height:10px; border-radius:6px; background:linear-gradient(90deg,#3a3f48 0 49.6%,#ff5a4f 49.6% 50.4%,#3a3f48 50.4%); outline:none; }
+  #barra2::-webkit-slider-thumb { -webkit-appearance:none; width:34px; height:34px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #alvo2 { min-width:118px; text-align:right; font-variant-numeric:tabular-nums; }
+  /* pesquisa */
+  #txtBusca { width:100%; background:#121212; color:#fff; border:1px solid var(--borda); border-radius:14px; padding:14px 16px; font-size:22px; user-select:text; }
+  .opcoes { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .opcoes .item { padding:18px 10px; }
+  .opcoes .yt { background:#ff0000; border:none; } .opcoes .nf { background:#000; border:2px solid #e50914; color:#e50914; } .opcoes .gg { background:linear-gradient(135deg,#1a73e8,#174ea6); border:none; }
   #vCam { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0,1fr)); gap:12px; }
   .cam { grid-row:1 / span 2; background:linear-gradient(135deg,#0f9d8a,#0b6e63); border:none; color:#fff; gap:14px; }
   .cam svg { width:120px; height:120px; } .cam .titulo { font-size:34px; } .cam small { font-size:17px; }
@@ -100,6 +119,7 @@
     <div class="esp"></div>
     <div id="aviso" class="aviso"></div>
     <div id="editar" class="btn-editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Editar</span></div>
+    <div id="buscar" class="btn-editar" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Pesquisar</span></div>
     <div id="config" class="btn-editar" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
   </header>
 
@@ -157,9 +177,18 @@
       <div class="t" data-k="chup"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 6l8 10H4z"/></svg></div>
       <div class="t" data-k="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l8-7zM14 5h3v14h-3zM19 5h2v14h-2z"/></svg></div>
       <div class="t" data-k="chdown"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 18 4 8h16z"/></svg></div>
-      <div class="t" data-k="rew" data-rep="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg></div>
+      <div class="t" data-pular="-10"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg><small>10 s</small></div>
       <div class="t" data-k="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
-      <div class="t" data-k="ff" data-rep="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></div>
+      <div class="t" data-pular="10"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg><small>10 s</small></div>
+    </div>
+    <div id="midia2">
+      <div class="mb" data-pular="-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>10 s</div>
+      <div class="mb" id="tocar2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="mb" data-pular="10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>10 s</div>
+      <div class="meio">
+        <div class="tit" id="tit2">—</div>
+        <div class="linha2"><b id="pos2">--:--</b><input type="range" id="barra2" min="-600" max="600" step="10" value="0"><span id="alvo2">arraste</span></div>
+      </div>
     </div>
   </div>
 
@@ -181,6 +210,25 @@
     </div>
     <div class="t info"><b>Privacidade</b><span>• A câmera não fica aberta na internet</span><span>• Vídeo só com senha</span><span>• De fora de casa: pelo Tailscale (em breve)</span></div>
     <div class="t info"><b>Primeira vez</b><span>• O Chrome pede usuário e senha da câmera</span><span>• Toque em salvar senha no Chrome</span><span>• Só funciona no mesmo Wi-Fi da câmera</span></div>
+  </div>
+</div>
+
+<div id="janBusca" class="janela">
+  <div class="caixa">
+    <h2>Pesquisar na TV</h2>
+    <div class="sub">Escreva com o teclado do aparelho e escolha onde procurar. Acentos são retirados (a TV não aceita).</div>
+    <input type="search" id="txtBusca" placeholder="Ex.: desenho, filme, música…" autocomplete="off" enterkeyhint="search">
+    <div class="opcoes">
+      <div class="item yt" data-onde="youtube">YouTube</div>
+      <div class="item nf" data-onde="netflix">Netflix</div>
+      <div class="item gg" data-onde="google">Toda a TV</div>
+      <div class="item" data-onde="digitar">Digitar no campo aberto na TV</div>
+    </div>
+    <div class="linha">
+      <div class="btn-editar" id="bApagar">⌫ Apagar na TV</div>
+      <div class="btn-editar" id="bEnter">↵ Enter na TV</div>
+      <div class="btn-editar" id="bFecharBusca">Fechar</div>
+    </div>
   </div>
 </div>
 
@@ -319,6 +367,7 @@ document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
   document.querySelectorAll('.vista').forEach(v => v.classList.toggle('ativa', v.id === a.dataset.vista));
   $('editar').style.visibility = a.dataset.vista === 'vTV' || a.dataset.vista === 'vTV2' ? 'visible' : 'hidden';
   localStorage.setItem('aba', a.id); abaAtual = a.dataset.vista;
+  $('buscar').style.display = abaAtual === 'vTV2' ? '' : 'none';
   if (abaAtual === 'vTV2') status2();
   else if (abaAtual === 'vTV' && CFG.tv) estado(pronto ? 'TV conectada' : 'Conectando à TV…', pronto ? 'ok' : '');
   else estado('');
@@ -386,9 +435,9 @@ let ok2 = false;
 const nome2 = p => p === '@gtv' ? 'Controle Google TV' : (PKG[p] ? PKG[p][0] : p.split('.').filter(s => !/^(com|br|tv|android|google|app|apps)$/.test(s)).pop() || p);
 const cor2 = p => p === '@gtv' ? 'linear-gradient(135deg,#1a73e8,#174ea6)' : (PKG[p] ? PKG[p][1] : '#2b3038;border:1px solid #4a505a');
 
-function aj(caminho) {
+function aj(caminho, espera) {
   const tk = localStorage.getItem('tv2_token') || '';
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000);
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), espera || 6000);
   return fetch(AJ + caminho, { headers: { 'X-Token': tk }, signal: c.signal })
     .then(r => { clearTimeout(t); if (r.status === 403) throw new Error('chave'); return r.json(); });
 }
@@ -447,6 +496,70 @@ function janela2() {
   $('subJanela').textContent = apps2.length ? `${apps2.length} apps instalados na ${CFG.nTV2 || 'TV 2'}` : 'Conecte a TV para listar os apps instalados';
   $('janela').classList.add('aberta');
 }
+// ---------- vídeo tocando: barra, ±10 s ----------
+// A TV informa a posição exata, mas não a duração total; por isso a barra pula para trás/frente a partir do ponto atual.
+let mid2 = null, pulando = false;
+const fmt = ms => { const s = Math.round(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+function desenharMidia(r) {
+  const ativo = r && r.ok && ['tocando', 'pausado', 'carregando'].includes(r.estado);
+  $('midia2').classList.toggle('ativa', !!ativo);
+  if (!ativo) { mid2 = null; return; }
+  mid2 = Object.assign({ em: Date.now() }, r);
+  $('tit2').textContent = (r.titulo || 'Vídeo') + (r.sessao && PKG[r.sessao] ? ' · ' + PKG[r.sessao][0] : '');
+  $('tocar2').innerHTML = r.estado === 'tocando'
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  relogio2();
+}
+function posAgora() {   // posição estimada entre uma consulta e outra
+  if (!mid2 || mid2.pos == null) return null;
+  return mid2.pos + (mid2.estado === 'tocando' ? Date.now() - mid2.em : 0);
+}
+function relogio2() {
+  const p = posAgora(); $('pos2').textContent = p == null ? '--:--' : fmt(p);
+  const v = +$('barra2').value;
+  $('alvo2').textContent = v ? (v > 0 ? '+' : '−') + fmt(v * 1000) + (p != null ? ' → ' + fmt(Math.max(0, p + v * 1000)) : '') : 'arraste';
+}
+function consultaMidia() {
+  if (abaAtual !== 'vTV2' || document.hidden || pulando || !ok2) return;
+  aj('/midia').then(desenharMidia).catch(() => {});
+}
+setInterval(consultaMidia, 2500);
+setInterval(() => { if (mid2) relogio2(); }, 500);
+function pular2(s) {
+  if (pulando) return;
+  pulando = true; if (navigator.vibrate) navigator.vibrate(15);
+  estado((s > 0 ? 'Avançando ' : 'Voltando ') + fmt(Math.abs(s) * 1000) + '…');
+  aj('/pular?s=' + s, 20000).then(r => estado(r.ok ? (CFG.nTV2 || 'TV 2') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro'))
+    .catch(erro2).finally(() => { pulando = false; setTimeout(consultaMidia, 300); });
+}
+document.querySelectorAll('[data-pular]').forEach(el => {
+  el.addEventListener('click', () => pular2(+el.dataset.pular)); toque(el);
+});
+$('barra2').addEventListener('input', relogio2);
+$('barra2').addEventListener('change', () => { const v = +$('barra2').value; $('barra2').value = 0; relogio2(); if (v) pular2(v); });
+$('tocar2').addEventListener('click', () => { tecla2('play'); setTimeout(consultaMidia, 700); });
+toque($('tocar2'));
+
+// ---------- pesquisa ----------
+$('buscar').onclick = () => { $('janBusca').classList.add('aberta'); setTimeout(() => $('txtBusca').focus(), 50); };
+$('bFecharBusca').onclick = () => { $('janBusca').classList.remove('aberta'); $('txtBusca').blur(); };
+function buscar2(onde) {
+  const t = $('txtBusca').value.trim();
+  if (!t) { $('txtBusca').focus(); return; }
+  const cam = onde === 'digitar' ? '/texto?t=' + encodeURIComponent(t) : '/pesquisa?a=' + onde + '&q=' + encodeURIComponent(t);
+  estado(onde === 'digitar' ? 'Digitando na TV…' : 'Pesquisando na TV…');
+  aj(cam, 10000).then(r => {
+    estado(r.ok ? `"${r.enviado}" enviado à TV` : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro');
+    if (r.ok) { $('janBusca').classList.remove('aberta'); $('txtBusca').blur(); }
+  }).catch(erro2);
+}
+document.querySelectorAll('[data-onde]').forEach(el => el.addEventListener('click', () => buscar2(el.dataset.onde)));
+$('txtBusca').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); buscar2('youtube'); } });
+$('bApagar').onclick = () => tecla2('del');
+$('bEnter').onclick = () => tecla2('enter');
+
 // Teclas: toque envia uma vez; segurar (volume, setas, avançar) repete.
 document.querySelectorAll('[data-k]').forEach(el => {
   let t1 = null, t2 = null;
