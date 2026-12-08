@@ -13,7 +13,7 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--txt);
     font-family:"Segoe UI", Roboto, "Samsung Sans", system-ui, sans-serif; overflow:hidden; }
-  .raiz { display:flex; flex-direction:column; height:100vh; height:100dvh; padding:12px 14px 14px; gap:12px; }
+  .raiz { display:flex; flex-direction:column; height:100%; padding:12px 14px 14px; gap:12px; }
   header { display:flex; align-items:center; gap:14px; }
   header h1 { margin:0; font-size:26px; font-weight:700; letter-spacing:.5px; }
   .abas { display:flex; gap:6px; background:#1a1c20; border:1px solid var(--borda); border-radius:16px; padding:4px; }
@@ -372,6 +372,10 @@ const PKG = {
   'com.apple.atve.androidtv.appletv': ['Apple TV', '#111;border:1px solid #555'], 'tv.pluto.android': ['Pluto TV', '#2b3038;border:1px solid #fff200'],
   'com.google.android.youtube.tvmusic': ['YouTube Music', '#ff0000'], 'com.google.android.youtube.tvkids': ['YouTube Kids', '#ff0000'],
   'com.claro.clarotvplus': ['Claro TV+', '#da291c'], 'com.mercadolibre.mercadoplay': ['Mercado Play', 'linear-gradient(135deg,#ffe600,#f5c400);color:#2d3277;text-shadow:none'],
+  'com.cbs.ca': ['Paramount+', '#0064ff'], 'com.google.android.videos': ['Google TV', 'linear-gradient(135deg,#1a73e8,#174ea6)'],
+  'com.android.vending': ['Play Store', '#2b3038;border:1px solid #01875f'], 'com.google.android.play.games': ['Play Jogos', '#2b3038;border:1px solid #01875f'],
+  'com.mediatek.wwtv.tvcenter': ['TV ao vivo', '#2b3038;border:1px solid #4a505a'], 'com.mediatek.wwtv.mediaplayer': ['Pen drive (USB)', '#2b3038;border:1px solid #4a505a'],
+  'com.android.tv.settings': ['Configurações', '#2b3038;border:1px solid #4a505a'], 'com.mediatek.androidbox': null,
   'com.google.android.tvrecommendations': null,
 };
 const ORDEM2 = ['com.google.android.youtube.tv', 'com.netflix.ninja', 'com.amazon.amazonvideo.livingroom', 'com.disney.disneyplus',
