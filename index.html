@@ -158,10 +158,10 @@
   <div id="vCam" class="vista">
     <div class="t cam" id="abrirCam">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11l3 3v4l-3 3H3z"/><circle cx="9" cy="12" r="2.5"/><path d="M17 11l4-2v6l-4-2"/></svg>
-      <span class="titulo" id="nomeCam">Garagem</span><small>Ver a câmera (app tinyCam)</small>
+      <span class="titulo" id="nomeCam">Garagem</span><small>Ver ao vivo (abre no Chrome)</small>
     </div>
     <div class="t info"><b>Privacidade</b><span>• A câmera não fica aberta na internet</span><span>• Vídeo só com senha</span><span>• De fora de casa: pelo Tailscale (em breve)</span></div>
-    <div class="t info"><b>No app tinyCam</b><span>• Tela cheia: toque no vídeo</span><span>• Foto e gravação pelo menu do vídeo</span></div>
+    <div class="t info"><b>Primeira vez</b><span>• O Chrome pede usuário e senha da câmera</span><span>• Toque em salvar senha no Chrome</span><span>• Só funciona no mesmo Wi-Fi da câmera</span></div>
   </div>
 </div>
 
@@ -193,6 +193,7 @@
       <label>Endereço da TV Samsung <input type="text" id="ipTV" inputmode="decimal" placeholder="192.168.1.134"></label>
       <label>Nome da TV 2 <input type="text" id="nTV2"></label>
       <label>Nome da câmera <input type="text" id="nCam"></label>
+      <label>Endereço da câmera <input type="text" id="ipCam" inputmode="decimal" placeholder="192.168.1.115"></label>
     </div>
     <div class="grupo">
       <b>Primeira vez com a TV Samsung (neste aparelho)</b>
@@ -215,7 +216,7 @@
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
-const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
 let ws = null, pronto = false, fila = [], esperar = false;
@@ -308,14 +309,14 @@ function aplicarCfg() {
   (vis.includes(salva) ? salva : vis[0] || $('abaTV')).click();
 }
 $('config').onclick = () => {
-  $('cTV').checked = CFG.tv; $('cTV2').checked = CFG.tv2; $('cRobo').checked = CFG.robo; $('cCam').checked = CFG.cam; $('nCam').value = CFG.nCam;
+  $('cTV').checked = CFG.tv; $('cTV2').checked = CFG.tv2; $('cRobo').checked = CFG.robo; $('cCam').checked = CFG.cam; $('nCam').value = CFG.nCam; $('ipCam').value = CFG.ipCam;
   $('nTV').value = CFG.nTV; $('nTV2').value = CFG.nTV2; $('ipTV').value = TV;
   $('janCfg').classList.add('aberta');
 };
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
 $('cfgSalvar').onclick = () => {
-  Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem',
+  Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
     nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV 2' });
   if (!CFG.tv && !CFG.tv2 && !CFG.robo && !CFG.cam) CFG.tv = true;
   localStorage.setItem('cfg', JSON.stringify(CFG));
@@ -328,7 +329,7 @@ function abrirAppAndroid(pacote) {
     encodeURIComponent('https://play.google.com/store/apps/details?id=' + pacote) + ';end';
 }
 $('abrirGTV').onclick = () => abrirAppAndroid('com.google.android.videos');
-$('abrirCam').onclick = () => abrirAppAndroid('com.alexvas.dvr');
+$('abrirCam').onclick = () => window.open(`http://${CFG.ipCam || '192.168.1.115'}/video/mjpg.cgi`, '_blank');
 $('abrirGHome').onclick = () => abrirAppAndroid('com.google.android.apps.chromecast.app');
 
 // ---------- conexão com a TV ----------
