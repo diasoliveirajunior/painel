@@ -327,7 +327,7 @@
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
-const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
@@ -420,6 +420,7 @@ function aplicarCfg() {
   $('nomeCam').textContent = CFG.nCam || 'Garagem';
   $('abaTV').textContent = CFG.nTV || 'TV'; $('abaTV2').textContent = CFG.nTV2 || 'TV 2'; $('nomeTV2').textContent = CFG.nTV2 || 'TV 2';
   const vis = [...document.querySelectorAll('.aba')].filter(a => a.style.display !== 'none');
+  document.querySelector('.abas').style.display = vis.length > 1 ? '' : 'none';   // uma aba só: sem barra
   const salva = $(localStorage.getItem('aba') || '');
   (vis.includes(salva) ? salva : vis[0] || $('abaTV')).click();
 }
