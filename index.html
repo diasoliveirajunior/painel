@@ -108,6 +108,43 @@
   .item.ja { opacity:.35; pointer-events:none; }
   .linha { display:flex; gap:10px; justify-content:flex-end; }
   .linha .btn-editar { font-size:16px; }
+
+  /* ===== Celular em pé: controle no alto, vídeo e apps abaixo, com rolagem (tablet não muda) ===== */
+  @media (orientation:portrait) and (max-width:700px) {
+    .raiz { padding:10px 10px 12px; gap:10px; }
+    header { flex-wrap:wrap; gap:8px; }
+    header h1 { font-size:22px; }
+    .abas { order:5; width:100%; }
+    .aba { flex:1; text-align:center; padding:9px 2px; font-size:15px; }
+    .estado { font-size:13px; min-width:0; }
+    .estado #estado { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38vw; }
+    .btn-editar { padding:8px 10px; }
+    .btn-editar span { display:none; }
+    .aviso { order:6; width:100%; }
+    #vTV, #vTV2 { grid-template-columns:repeat(3,1fr); grid-template-rows:none; grid-auto-rows:auto;
+      align-content:start; overflow-y:auto; gap:10px; padding-bottom:6px; }
+    .t { font-size:16px; border-radius:18px; }
+    .liga { grid-column:1; grid-row:1; height:84px; gap:2px; }
+    .liga svg { width:34px; height:34px; }
+    .liga small { display:none; }
+    .duo { grid-column:2 / span 2; grid-row:1; height:84px; gap:10px; }
+    .duo svg { width:28px; height:28px; }
+    .controle, #vTV2 .controle { grid-column:1 / -1; grid-row:2; height:min(360px, 48vh); gap:8px; }
+    #midia2 { grid-column:1 / -1; grid-row:3; flex-wrap:wrap; justify-content:center; gap:10px; padding:10px; }
+    #midia2 .meio { flex-basis:100%; }
+    #alvo2 { min-width:0; }
+    #apps { grid-column:1 / -1; grid-row:3; grid-auto-rows:76px; gap:10px; }
+    #apps2 { grid-column:1 / -1; grid-row:4; grid-auto-rows:76px; gap:10px; }
+    .app { font-size:15px; }
+    #vRobo, #vCam { grid-template-columns:1fr; grid-template-rows:none; grid-auto-rows:auto; align-content:start; overflow-y:auto; gap:10px; }
+    .robo, .cam { grid-row:auto; height:220px; }
+    .robo svg, .cam svg { width:80px; height:80px; }
+    .robo .titulo, .cam .titulo { font-size:26px; }
+    .info { font-size:15px; padding:14px 16px; }
+    .caixa { padding:14px; }
+    .opcoes, .lista { grid-template-columns:repeat(2,1fr); }
+    #txtBusca { font-size:19px; }
+  }
 </style>
 </head>
 <body>
