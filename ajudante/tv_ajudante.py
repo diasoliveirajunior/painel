@@ -5,7 +5,7 @@ import hashlib, json, os, re, secrets, socket, subprocess, sys, threading, time,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSAO = 3
+VERSAO = 4
 PORTA = 8765
 # Atualização pela internet: só deste endereço fixo (site do painel, HTTPS do GitHub).
 URL_ATUALIZA = 'https://diasoliveirajunior.github.io/painel/ajudante/'
@@ -130,7 +130,15 @@ async function procura() {
   setTimeout(procura, 10000);
 }
 
-procura();
+// ?atalho: não procura; volta o endereço para o normal para o atalho da tela inicial apontar para a busca.
+if (new URLSearchParams(location.search).has('atalho')) {
+  history.replaceState(null, '', location.pathname);
+  $('anel').style.display = 'none';
+  $('titulo').textContent = 'Criar atalho do Macro Deck';
+  $('detalhe').textContent = 'No menu do Chrome (⋮), toque em "Adicionar à tela inicial". Depois, o atalho sempre procura o notebook sozinho.';
+} else {
+  procura();
+}
 </script>
 </body>
 </html>
