@@ -151,7 +151,7 @@
 <div class="raiz">
   <header>
     <h1>Casa</h1>
-    <div class="abas"><div class="aba ativa" data-vista="vTV" id="abaTV">TV</div><div class="aba" data-vista="vTV2" id="abaTV2">TV 2</div><div class="aba" data-vista="vRobo" id="abaRobo">Robô</div><div class="aba" data-vista="vCam" id="abaCam">Câmera</div></div>
+    <div class="abas"><div class="aba ativa" data-vista="vTV" id="abaTV">TV</div><div class="aba" data-vista="vTV2" id="abaTV2">TV Philips</div><div class="aba" data-vista="vRobo" id="abaRobo">Robô</div><div class="aba" data-vista="vCam" id="abaCam">Câmera</div></div>
     <div class="estado"><span id="ponto" class="ponto"></span><span id="estado">Conectando à TV…</span></div>
     <div class="esp"></div>
     <div id="aviso" class="aviso"></div>
@@ -194,7 +194,7 @@
   <div id="vTV2" class="vista">
     <div class="t liga" data-k="power">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
-      <span id="nomeTV2">TV 2</span><small>liga / desliga</small>
+      <span id="nomeTV2">TV Philips</span><small>liga / desliga</small>
     </div>
     <div class="duo">
       <div class="t" data-k="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 9v4m-2-2 2 2 2-2"/></svg><small>Entrada</small></div>
@@ -287,7 +287,7 @@
     <div class="grupo">
       <b>Abas que aparecem neste aparelho</b>
       <label><input type="checkbox" id="cTV"> TV Samsung</label>
-      <label><input type="checkbox" id="cTV2"> TV 2 (Android TV / Google TV)</label>
+      <label><input type="checkbox" id="cTV2"> TV Philips (Google TV)</label>
       <label><input type="checkbox" id="cRobo"> Robô aspirador</label>
       <label><input type="checkbox" id="cCam"> Câmera</label>
     </div>
@@ -295,8 +295,8 @@
       <b>Nomes e endereço</b>
       <label>Nome da TV Samsung <input type="text" id="nTV"></label>
       <label>Endereço da TV Samsung <input type="text" id="ipTV" inputmode="decimal" placeholder="192.168.1.134"></label>
-      <label>Nome da TV 2 <input type="text" id="nTV2"></label>
-      <label>Chave do ajudante (TV 2) <input type="text" id="tkTV2" autocomplete="off" spellcheck="false" placeholder="aparece no Termux"></label>
+      <label>Nome da TV Philips <input type="text" id="nTV2"></label>
+      <label>Chave do ajudante (TV Philips) <input type="text" id="tkTV2" autocomplete="off" spellcheck="false" placeholder="aparece no Termux"></label>
       <label>Nome da câmera <input type="text" id="nCam"></label>
       <label>Endereço da câmera <input type="text" id="ipCam" inputmode="decimal" placeholder="192.168.1.115"></label>
     </div>
@@ -327,7 +327,8 @@
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
-const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV 2', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+if (CFG.nTV2 === 'TV 2') CFG.nTV2 = 'TV Philips';   // nome antigo salvo
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
@@ -418,7 +419,7 @@ document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
 function aplicarCfg() {
   $('abaTV').style.display = CFG.tv ? '' : 'none'; $('abaTV2').style.display = CFG.tv2 ? '' : 'none'; $('abaRobo').style.display = CFG.robo ? '' : 'none'; $('abaCam').style.display = CFG.cam ? '' : 'none';
   $('nomeCam').textContent = CFG.nCam || 'Garagem';
-  $('abaTV').textContent = CFG.nTV || 'TV'; $('abaTV2').textContent = CFG.nTV2 || 'TV 2'; $('nomeTV2').textContent = CFG.nTV2 || 'TV 2';
+  $('abaTV').textContent = CFG.nTV || 'TV'; $('abaTV2').textContent = CFG.nTV2 || 'TV Philips'; $('nomeTV2').textContent = CFG.nTV2 || 'TV Philips';
   const vis = [...document.querySelectorAll('.aba')].filter(a => a.style.display !== 'none');
   document.querySelector('.abas').style.display = vis.length > 1 ? '' : 'none';   // uma aba só: sem barra
   const salva = $(localStorage.getItem('aba') || '');
@@ -433,7 +434,7 @@ $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
 $('cfgSalvar').onclick = () => {
   Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
-    nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV 2' });
+    nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV Philips' });
   if (!CFG.tv && !CFG.tv2 && !CFG.robo && !CFG.cam) CFG.tv = true;
   localStorage.setItem('cfg', JSON.stringify(CFG));
   const tk2 = $('tkTV2').value.trim(); if (tk2) localStorage.setItem('tv2_token', tk2); else localStorage.removeItem('tv2_token');
@@ -492,9 +493,9 @@ function erro2(e) {
 }
 function status2() {
   if (!localStorage.getItem('tv2_token')) { estado('Coloque a chave do ajudante em Configurar', 'erro'); return; }
-  estado('Conectando à ' + (CFG.nTV2 || 'TV 2') + '…');
+  estado('Conectando à ' + (CFG.nTV2 || 'TV Philips') + '…');
   aj('/status').then(r => {
-    ok2 = !!r.ok; estado(r.ok ? (CFG.nTV2 || 'TV 2') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro');
+    ok2 = !!r.ok; estado(r.ok ? (CFG.nTV2 || 'TV Philips') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro');
     if (r.ok && !apps2.length) carregarApps2();
   }).catch(erro2);
 }
@@ -507,7 +508,7 @@ function padrao2() { menu2 = ORDEM2.filter(p => apps2.includes(p)).slice(0, 8); 
 function salvar2() { localStorage.setItem('menu2', JSON.stringify(menu2)); }
 function tecla2(k) {
   if (navigator.vibrate) navigator.vibrate(15);
-  aj('/key?k=' + k).then(r => { if (!r.ok) estado('TV: ' + r.msg, 'erro'); else if (!ok2) { ok2 = true; estado((CFG.nTV2 || 'TV 2') + ' conectada', 'ok'); } }).catch(erro2);
+  aj('/key?k=' + k).then(r => { if (!r.ok) estado('TV: ' + r.msg, 'erro'); else if (!ok2) { ok2 = true; estado((CFG.nTV2 || 'TV Philips') + ' conectada', 'ok'); } }).catch(erro2);
 }
 function app2(p) {
   if (p === '@gtv') { abrirGTV(); return; }
@@ -537,7 +538,7 @@ function janela2() {
     el.addEventListener('click', () => { (menu2 = menu2 || []).push(p); salvar2(); desenhar2(); $('janela').classList.remove('aberta'); });
     lista.appendChild(el);
   });
-  $('subJanela').textContent = apps2.length ? `${apps2.length} apps instalados na ${CFG.nTV2 || 'TV 2'}` : 'Conecte a TV para listar os apps instalados';
+  $('subJanela').textContent = apps2.length ? `${apps2.length} apps instalados na ${CFG.nTV2 || 'TV Philips'}` : 'Conecte a TV para listar os apps instalados';
   $('janela').classList.add('aberta');
 }
 // ---------- vídeo tocando: barra, ±10 s ----------
@@ -575,7 +576,7 @@ function pular2(s) {
   if (pulando) return;
   pulando = true; if (navigator.vibrate) navigator.vibrate(15);
   estado((s > 0 ? 'Avançando ' : 'Voltando ') + fmt(Math.abs(s) * 1000) + '…');
-  aj('/pular?s=' + s, 20000).then(r => estado(r.ok ? (CFG.nTV2 || 'TV 2') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro'))
+  aj('/pular?s=' + s, 20000).then(r => estado(r.ok ? (CFG.nTV2 || 'TV Philips') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro'))
     .catch(erro2).finally(() => { pulando = false; setTimeout(consultaMidia, 300); });
 }
 document.querySelectorAll('[data-pular]').forEach(el => {
