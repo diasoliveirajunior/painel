@@ -744,11 +744,11 @@ function toque(el) {
   el.addEventListener('click', () => { if (navigator.vibrate) navigator.vibrate(15); });
 }
 document.querySelectorAll('[data-tecla]').forEach(el => { el.addEventListener('click', () => tecla(el.dataset.tecla)); toque(el); });
-// −10 s / +10 s da Samsung: no YouTube a seta mostra o ponto novo com o vídeo PAUSADO; o OK confirma e volta a tocar.
-// Manda um OK só, 1 s depois do último toque (dá para tocar várias vezes seguidas).
+// −10 s / +10 s da Samsung: no YouTube a seta mostra o ponto novo com o vídeo PAUSADO; ▶ Play confirma e volta a tocar.
+// Não usar OK: com os botões do YouTube na tela, o OK aperta o 'pausar'. Um Play só, 1 s após o último toque.
 let puloT = null;
 document.querySelectorAll('[data-pulo]').forEach(el => el.addEventListener('click', () => {
-  clearTimeout(puloT); puloT = setTimeout(() => tecla('KEY_ENTER'), 1000);
+  clearTimeout(puloT); puloT = setTimeout(() => tecla('KEY_PLAY'), 1000);
 }));
 toque($('abrirTuya')); toque($('abrirCam'));
 $('abrirTuya').addEventListener('click', () => {
