@@ -5,7 +5,7 @@ import hashlib, json, os, re, secrets, socket, subprocess, sys, threading, time,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSAO = 2
+VERSAO = 3
 PORTA = 8765
 # Atualização pela internet: só deste endereço fixo (site do painel, HTTPS do GitHub).
 URL_ATUALIZA = 'https://diasoliveirajunior.github.io/painel/ajudante/'
@@ -31,6 +31,110 @@ def alvo():
     return ip if ':' in ip else ip + ':5555'
 
 trava = threading.Lock()
+
+PAGINA_MACRODECK = r'''<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Deck</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0a0a; color: #e8e8e8;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .box { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .anel { width: 64px; height: 64px; border-radius: 50%; border: 5px solid #222; border-top-color: #e8e8e8;
+    animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; }
+  p { margin: 0; color: #8a8a8a; font-size: 15px; text-align: center; max-width: 80%; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="anel" id="anel"></div>
+  <h1 id="titulo">Procurando o notebook…</h1>
+  <p id="detalhe">Testando as redes conhecidas</p>
+</div>
+<script>
+// Porta do Macro Deck no notebook
+const PORTA = 8193;
+
+// 1) Endereços já conhecidos (testados primeiro, é o caminho rápido)
+const CONHECIDOS = [
+  '192.168.1.106',   // casa (Jr&Dri)
+  '192.168.15.11',   // casa da família (BEJDJOJR)
+];
+
+// 2) Redes varridas inteiras (.2 a .254) se nenhum conhecido responder
+const REDES = [
+  '192.168.1',    // casa
+  '192.168.15',   // casa da família
+  '192.168.0',    // roteadores comuns
+  '192.168.43',   // hotspot de celular Android
+  '172.20.10',    // hotspot de iPhone
+];
+
+const TEMPO = 1500;     // ms de espera por endereço
+const LOTE = 48;        // quantos endereços testados ao mesmo tempo
+const $ = id => document.getElementById(id);
+
+function testa(ip) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), TEMPO);
+  return fetch(`http://${ip}:${PORTA}/`, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+    .then(() => ip)
+    .finally(() => clearTimeout(t));
+}
+
+// Resolve com o primeiro IP que responder; rejeita se nenhum responder
+function primeiro(ips) {
+  return new Promise((ok, falha) => {
+    let restantes = ips.length;
+    if (!restantes) return falha();
+    ips.forEach(ip => testa(ip).then(ok, () => { if (--restantes === 0) falha(); }));
+  });
+}
+
+async function varre(rede) {
+  for (let i = 2; i <= 254; i += LOTE) {
+    const ips = [];
+    for (let j = i; j < i + LOTE && j <= 254; j++) ips.push(`${rede}.${j}`);
+    try { return await primeiro(ips); } catch (e) { /* próximo lote */ }
+  }
+  throw new Error('nada');
+}
+
+function abre(ip) {
+  try { localStorage.setItem('macrodeck_ip', ip); } catch (e) {}
+  $('titulo').textContent = 'Notebook encontrado';
+  $('detalhe').textContent = ip;
+  location.replace(`http://${ip}:${PORTA}/`);
+}
+
+async function procura() {
+  let ultimo = null;
+  try { ultimo = localStorage.getItem('macrodeck_ip'); } catch (e) {}
+  const rapidos = [...new Set([ultimo, ...CONHECIDOS].filter(Boolean))];
+
+  $('titulo').textContent = 'Procurando o notebook…';
+  $('detalhe').textContent = 'Testando as redes conhecidas';
+  try { return abre(await primeiro(rapidos)); } catch (e) {}
+
+  for (const rede of REDES) {
+    $('detalhe').textContent = `Procurando na rede ${rede}.x`;
+    try { return abre(await varre(rede)); } catch (e) {}
+  }
+
+  $('titulo').textContent = 'Notebook não encontrado';
+  $('detalhe').textContent = 'Confira se o Macro Deck está aberto e se o notebook está no mesmo Wi-Fi. Tentando de novo em 10 s…';
+  setTimeout(procura, 10000);
+}
+
+procura();
+</script>
+</body>
+</html>
+'''
 
 def baixa(nome, tempo=20):
     with urllib.request.urlopen(URL_ATUALIZA + nome + '?t=' + str(int(time.time())), timeout=tempo) as r:
@@ -244,6 +348,14 @@ class H(BaseHTTPRequestHandler):
         self.trata()
 
     def trata(self):
+        if self.path.split('?')[0] == '/macrodeck':
+            # Página que procura o notebook com o Macro Deck nas redes conhecidas (sem chave: não mexe na TV).
+            corpo = PAGINA_MACRODECK.encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(corpo)))
+            self.end_headers()
+            return self.wfile.write(corpo)
         if self.headers.get('Origin', ORIGEM) != ORIGEM or self.headers.get('X-Token') != TOKEN:
             return self.responde({'ok': False, 'erro': 'não autorizado'}, 403)
         u = urlparse(self.path)
