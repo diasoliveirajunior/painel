@@ -318,6 +318,12 @@
 </div>
 
 <script>
+// Tablet: sempre deitado. Celular (tela pequena): sempre em pé. Só funciona no app instalado (tela cheia).
+(function () {
+  const menor = Math.min(screen.width, screen.height);
+  const o = menor >= 600 ? 'landscape' : 'portrait';
+  try { screen.orientation && screen.orientation.lock && screen.orientation.lock(o).catch(() => {}); } catch (e) {}
+})();
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
