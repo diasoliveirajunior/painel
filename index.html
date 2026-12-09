@@ -209,9 +209,9 @@
       <div class="t" data-tecla="KEY_CHUP"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 6l8 10H4z"/></svg></div>
       <div class="t" data-tecla="KEY_PLAY"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
       <div class="t" data-tecla="KEY_CHDOWN"><small>CANAL</small><svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M12 18 4 8h16z"/></svg></div>
-      <div class="t" data-tecla="KEY_REWIND"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg></div>
+      <div class="t" data-tecla="KEY_LEFT" data-pulo="1" title="Voltar 10 s (seta esquerda durante o vídeo)"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg><small>10 s</small></div>
       <div class="t" data-tecla="KEY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></div>
-      <div class="t" data-tecla="KEY_FF"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></div>
+      <div class="t" data-tecla="KEY_RIGHT" data-pulo="1" title="Avançar 10 s (seta direita durante o vídeo)"><svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg><small>10 s</small></div>
     </div>
   </div>
 
@@ -744,6 +744,12 @@ function toque(el) {
   el.addEventListener('click', () => { if (navigator.vibrate) navigator.vibrate(15); });
 }
 document.querySelectorAll('[data-tecla]').forEach(el => { el.addEventListener('click', () => tecla(el.dataset.tecla)); toque(el); });
+// −10 s / +10 s da Samsung: no YouTube a seta mostra o ponto novo com o vídeo PAUSADO; o OK confirma e volta a tocar.
+// Manda um OK só, 1 s depois do último toque (dá para tocar várias vezes seguidas).
+let puloT = null;
+document.querySelectorAll('[data-pulo]').forEach(el => el.addEventListener('click', () => {
+  clearTimeout(puloT); puloT = setTimeout(() => tecla('KEY_ENTER'), 1000);
+}));
 toque($('abrirTuya')); toque($('abrirCam'));
 $('abrirTuya').addEventListener('click', () => {
   location.href = 'intent://#Intent;package=com.tuya.smart;S.browser_fallback_url=' +
