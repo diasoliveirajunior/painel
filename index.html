@@ -306,6 +306,7 @@
   </div>
 </div>
 
+<div id="avisoAj" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;background:#1d4ed8;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;box-shadow:0 6px 20px #0008;cursor:pointer;max-width:92vw;text-align:center"></div>
 <div id="janCfg" class="janela">
   <div class="caixa cfg">
     <h2>Configurar</h2>
@@ -324,6 +325,11 @@
       <label>Chave do ajudante (TV Philips) <input type="text" id="tkTV2" autocomplete="off" spellcheck="false" placeholder="aparece no Termux"></label>
       <label>Nome da câmera <input type="text" id="nCam"></label>
       <label>Endereço da câmera <input type="text" id="ipCam" inputmode="decimal" placeholder="192.168.1.115"></label>
+    </div>
+    <div class="grupo">
+      <b>Ajudante da TV Philips</b>
+      <span id="ajVersao" style="color:var(--sub)">versão: —</span>
+      <div class="btn-editar" id="ajAtualizar" style="align-self:flex-start">Atualizar ajudante</div>
     </div>
     <div class="grupo">
       <b>Primeira vez com a TV Samsung (neste aparelho)</b>
@@ -511,11 +517,54 @@ function erro2(e) {
   if (e && e.message === 'chave') estado('Chave do ajudante errada — confira em Configurar', 'erro');
   else estado('Ajudante desligado — abra o app Termux no tablet', 'erro');
 }
+// ---------- Atualização do ajudante pela internet ----------
+// O site publica ajudante/versao.json; se o ajudante do aparelho for mais antigo, aparece o aviso.
+// Link para mandar à família: https://diasoliveirajunior.github.io/painel/?atualizar=1
+let ajVersao = null, ajUltima = null;
+function versaoPublicada() {
+  return fetch('ajudante/versao.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => (ajUltima = +j.versao)).catch(() => null);
+}
+function mostraVersao() {
+  const t = ajVersao ? 'versão ' + ajVersao : 'versão antiga (sem atualização pela internet)';
+  $('ajVersao').textContent = t + (ajUltima ? ' · publicada: ' + ajUltima : '');
+}
+function avisoAj(txt, acao) {
+  const a = $('avisoAj'); a.textContent = txt; a.style.display = txt ? '' : 'none'; a.onclick = acao || (() => (a.style.display = 'none'));
+}
+function confereVersao(v) {
+  ajVersao = v || null;
+  versaoPublicada().then(u => {
+    mostraVersao();
+    if (!u) return;
+    if (!ajVersao) avisoAj('Ajudante antigo: precisa ligar no cabo uma última vez para receber atualizações automáticas');
+    else if (ajVersao < u) avisoAj('Atualização do ajudante disponível — toque aqui para atualizar', atualizarAj);
+  });
+}
+function atualizarAj() {
+  avisoAj('Atualizando o ajudante…', () => {});
+  aj('/atualizar', 40000).then(r => {
+    if (!r.ok) { avisoAj('Não atualizou: ' + r.msg + ' (toque para fechar)'); return; }
+    avisoAj('Ajudante ' + r.msg + ' — reiniciando…', () => {});
+    setTimeout(() => aj('/versao', 6000).then(v => { ajVersao = v.versao; mostraVersao(); avisoAj('Ajudante atualizado (versão ' + v.versao + ') ✓ — toque para fechar'); status2(); })
+      .catch(() => avisoAj('Ajudante não voltou — abra o app Termux uma vez (toque para fechar)')), 4000);
+  }).catch(e => {
+    if (e && e.message === 'chave') avisoAj('Chave do ajudante errada — confira em Configurar');
+    else aj('/versao', 4000).then(() => {}, () => {}).finally(() =>
+      avisoAj(ajVersao ? 'Ajudante desligado — abra o app Termux e tente de novo' : 'Este aparelho ainda tem o ajudante antigo: precisa do cabo uma última vez'));
+  });
+}
+$('ajAtualizar').onclick = atualizarAj;
+if (new URLSearchParams(location.search).get('atualizar') === '1') {
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => { if (localStorage.getItem('tv2_token')) atualizarAj(); else avisoAj('Este aparelho não usa o ajudante da TV Philips — nada a atualizar'); }, 800);
+}
+
 function status2() {
   if (!localStorage.getItem('tv2_token')) { estado('Coloque a chave do ajudante em Configurar', 'erro'); return; }
   estado('Conectando à ' + (CFG.nTV2 || 'TV Philips') + '…');
   aj('/status').then(r => {
     ok2 = !!r.ok; estado(r.ok ? (CFG.nTV2 || 'TV Philips') + ' conectada' : 'TV: ' + r.msg, r.ok ? 'ok' : 'erro');
+    if (ajVersao === null || ajVersao !== r.versao) confereVersao(r.versao);
     if (r.ok && !apps2.length) carregarApps2();
   }).catch(erro2);
 }
