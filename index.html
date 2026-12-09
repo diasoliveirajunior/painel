@@ -544,6 +544,7 @@ function atualizarAj() {
   avisoAj('Atualizando o ajudante…', () => {});
   aj('/atualizar', 40000).then(r => {
     if (!r.ok) { avisoAj('Não atualizou: ' + r.msg + ' (toque para fechar)'); return; }
+    if (r.versao === ajVersao || /já está/.test(r.msg)) { avisoAj('O ajudante já está na versão mais nova (' + r.versao + ') ✓ — toque para fechar'); return; }
     avisoAj('Ajudante ' + r.msg + ' — reiniciando…', () => {});
     setTimeout(() => aj('/versao', 6000).then(v => { ajVersao = v.versao; mostraVersao(); avisoAj('Ajudante atualizado (versão ' + v.versao + ') ✓ — toque para fechar'); status2(); })
       .catch(() => avisoAj('Ajudante não voltou — abra o app Termux uma vez (toque para fechar)')), 4000);
