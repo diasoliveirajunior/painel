@@ -182,6 +182,7 @@
     <div id="aviso" class="aviso"></div>
     <div id="editar" class="btn-editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Editar</span></div>
     <div id="buscar" class="btn-editar" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Pesquisar</span></div>
+    <div id="abrirMacro" class="btn-editar" style="display:none" title="Abrir o Macro Deck (notebook)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><span>Macro</span></div>
     <div id="config" class="btn-editar" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
   </header>
 
@@ -341,6 +342,11 @@
         <li>No menu do Chrome, toque em <i>Instalar app</i> para criar o atalho "Casa".</li>
       </ol>
     </div>
+    <div class="grupo">
+      <b>Atalho para o notebook</b>
+      <label><input type="checkbox" id="cMacro"> Botão "Macro" (abre o Macro Deck)</label>
+      <label>Endereço do Macro Deck <input type="text" id="macroUrl" inputmode="url" placeholder="http://192.168.1.106:8193"></label>
+    </div>
     <div class="linha">
       <div class="btn-editar" id="cfgFechar">Cancelar</div>
       <div class="btn-editar ativo" id="cfgSalvar">Salvar</div>
@@ -353,7 +359,7 @@
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
-const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115', macro: false, macroUrl: 'http://192.168.1.106:8193' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 if (CFG.nTV2 === 'TV 2') CFG.nTV2 = 'TV Philips';   // nome antigo salvo
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
@@ -445,6 +451,7 @@ document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
 function aplicarCfg() {
   $('abaTV').style.display = CFG.tv ? '' : 'none'; $('abaTV2').style.display = CFG.tv2 ? '' : 'none'; $('abaRobo').style.display = CFG.robo ? '' : 'none'; $('abaCam').style.display = CFG.cam ? '' : 'none';
   $('nomeCam').textContent = CFG.nCam || 'Garagem';
+  $('abrirMacro').style.display = CFG.macro ? '' : 'none';
   $('abaTV').textContent = CFG.nTV || 'TV'; $('abaTV2').textContent = CFG.nTV2 || 'TV Philips'; $('nomeTV2').textContent = CFG.nTV2 || 'TV Philips';
   const vis = [...document.querySelectorAll('.aba')].filter(a => a.style.display !== 'none');
   document.querySelector('.abas').style.display = vis.length > 1 ? '' : 'none';   // uma aba só: sem barra
@@ -454,13 +461,16 @@ function aplicarCfg() {
 $('config').onclick = () => {
   $('cTV').checked = CFG.tv; $('cTV2').checked = CFG.tv2; $('cRobo').checked = CFG.robo; $('cCam').checked = CFG.cam; $('nCam').value = CFG.nCam; $('ipCam').value = CFG.ipCam;
   $('nTV').value = CFG.nTV; $('nTV2').value = CFG.nTV2; $('ipTV').value = TV; $('tkTV2').value = localStorage.getItem('tv2_token') || '';
+  $('cMacro').checked = CFG.macro; $('macroUrl').value = CFG.macroUrl || 'http://192.168.1.106:8193';
   $('janCfg').classList.add('aberta');
 };
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
+$('abrirMacro').onclick = () => { location.href = CFG.macroUrl || 'http://192.168.1.106:8193'; };
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
 $('cfgSalvar').onclick = () => {
   Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
-    nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV Philips' });
+    nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV Philips',
+    macro: $('cMacro').checked, macroUrl: $('macroUrl').value.trim() || 'http://192.168.1.106:8193' });
   if (!CFG.tv && !CFG.tv2 && !CFG.robo && !CFG.cam) CFG.tv = true;
   localStorage.setItem('cfg', JSON.stringify(CFG));
   const tk2 = $('tkTV2').value.trim(); if (tk2) localStorage.setItem('tv2_token', tk2); else localStorage.removeItem('tv2_token');
