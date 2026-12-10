@@ -361,6 +361,8 @@
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
 const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115', macro: false, macroUrl: 'http://192.168.1.106:8193' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 if (CFG.nTV2 === 'TV 2') CFG.nTV2 = 'TV Philips';   // nome antigo salvo
+const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... liga o botão Macro (p/ FullScreendy)
+if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
