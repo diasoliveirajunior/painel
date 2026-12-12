@@ -469,7 +469,7 @@ $('config').onclick = () => {
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
 $('abrirMacro').onclick = () => {
   const deck = CFG.macroUrl || 'http://192.168.1.106:8193';
-  let wrap; try { const u = new URL(deck); wrap = u.protocol + '//' + u.hostname + ':8194/'; } catch (e) { wrap = 'http://192.168.1.106:8194/'; }
+  let wrap; try { const u = new URL(deck); wrap = u.protocol + '//' + u.hostname + ':8787/'; } catch (e) { wrap = 'http://192.168.1.106:8787/'; }
   location.href = wrap + '?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
 };
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
