@@ -467,7 +467,7 @@ $('config').onclick = () => {
   $('janCfg').classList.add('aberta');
 };
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
-$('abrirMacro').onclick = () => { location.href = 'macro.html?live=' + encodeURIComponent(CFG.macroUrl || 'http://192.168.1.106:8193'); };
+$('abrirMacro').onclick = () => { location.href = CFG.macroUrl || 'http://192.168.1.106:8193'; };
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
 $('cfgSalvar').onclick = () => {
   Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
