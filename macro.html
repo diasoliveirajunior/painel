@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Macro Deck — demonstração</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #000; color: #e9edf2; overflow: hidden;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* imagem do deck preenche a tela sem distorcer */
+  .deck {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; object-position: center; background: #0a0a0a;
+  }
+  /* selo de demonstração */
+  .selo {
+    position: fixed; top: 14px; left: 14px; z-index: 5;
+    background: #17120c; border: 1px solid #c58a2e; color: #f0c072;
+    font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+    box-shadow: 0 6px 20px #0008; letter-spacing: .2px;
+  }
+  /* ações flutuantes */
+  .acoes { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; }
+  .btn {
+    border: 0; border-radius: 14px; padding: 13px 20px; font-size: 15px; font-weight: 700;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 26px #000a;
+  }
+  .btn.vivo { background: #2e7d32; color: #fff; }
+  .btn.voltar { background: #1c2026; color: #cfd5dd; border: 1px solid #333a43; }
+  .btn svg { width: 18px; height: 18px; }
+  .dica { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 5;
+    color: #9aa3ad; font-size: 12px; text-align: center; max-width: 90%; }
+</style>
+</head>
+<body>
+  <img class="deck" src="macro-demo.png" alt="Macro Deck — painel de atalhos do notebook">
+  <div class="selo">Demonstração</div>
+  <div class="dica">Prévia do painel. Com o notebook ligado na mesma rede, o controle funciona de verdade.</div>
+  <div class="acoes">
+    <a class="btn voltar" id="voltar" href="index.html">◀ Voltar</a>
+    <a class="btn vivo" id="live" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      Abrir ao vivo (notebook)
+    </a>
+  </div>
+<script>
+  // ?live=<url> vem do botão "Controle Notebook" do painel; cai no endereço padrão se não vier.
+  var live = new URLSearchParams(location.search).get('live') || 'http://192.168.1.106:8193';
+  document.getElementById('live').href = live;
+  // se o painel foi aberto pelo FullScreendy com ?macro=1, mantém o Voltar no mesmo modo
+  if (/[?&]macro=1/.test(document.referrer)) document.getElementById('voltar').href = 'index.html?macro=1';
+</script>
+</body>
+</html>

@@ -467,7 +467,7 @@ $('config').onclick = () => {
   $('janCfg').classList.add('aberta');
 };
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
-$('abrirMacro').onclick = () => { location.href = CFG.macroUrl || 'http://192.168.1.106:8193'; };
+$('abrirMacro').onclick = () => { location.href = 'macro.html?live=' + encodeURIComponent(CFG.macroUrl || 'http://192.168.1.106:8193'); };
 $('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
 $('cfgSalvar').onclick = () => {
   Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
@@ -767,7 +767,54 @@ $('abrirTuya').addEventListener('click', () => {
   location.href = 'intent://#Intent;package=com.tuya.smart;S.browser_fallback_url=' +
     encodeURIComponent('https://play.google.com/store/apps/details?id=com.tuya.smart') + ';end';
 });
-resolver(); desenharMenu(); desenhar2(); aplicarCfg();
+// ---------- rede confiável (aviso dinâmico; "só avisa e segue" — não bloqueia nada) ----------
+// Detecta a rede pela "impressão digital" da internet (IP público). Em rede nova, pergunta se é
+// confiável; a resposta fica guardada neste navegador. Recurso do dono (só quando o modo notebook
+// está ligado). NÃO envia nenhum dado pessoal: api.ipify.org só devolve o próprio IP.
+function redeConfiavel() {
+  if (!CFG.macro) return;
+  if (!document.getElementById('redeCss')) {
+    const st = document.createElement('style'); st.id = 'redeCss';
+    st.textContent = `
+      .rede-aviso{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;max-width:94%;display:flex;gap:16px;align-items:center;
+        background:#17120c;border:1px solid #c58a2e;border-radius:16px;padding:12px 16px;box-shadow:0 10px 34px #000b;animation:raIn .25s ease}
+      @keyframes raIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+      .rede-aviso .ra-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+      .rede-aviso .ra-txt b{color:#f0c072;font-size:15px}
+      .rede-aviso .ra-txt small{color:var(--sub,#8b93a0);font-size:12px}
+      .rede-aviso .ra-txt span{color:#fff;font-size:14px;margin-top:2px}
+      .rede-aviso .ra-bts{display:flex;gap:8px;flex:none}
+      .rede-aviso button{border:0;border-radius:11px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer}
+      .rede-aviso .ra-sim{background:#2e7d32;color:#fff}
+      .rede-aviso .ra-nao{background:#2b3038;color:#dfe3e8}
+      .rede-ponto{width:11px;height:11px;border-radius:50%;margin-left:8px;align-self:center;cursor:default}
+      .rede-ponto.ok{background:#39b14a;box-shadow:0 0 7px #39b14a}
+      .rede-ponto.no{background:#c58a2e;box-shadow:0 0 7px #c58a2e}`;
+    document.head.appendChild(st);
+  }
+  const KEY = 'redes_conf';
+  const reg = Object.assign({ ok: [], no: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+  const marcar = tipo => {
+    let p = document.getElementById('redePonto');
+    if (!p) { p = document.createElement('div'); p.id = 'redePonto'; document.querySelector('header').appendChild(p); }
+    p.className = 'rede-ponto ' + tipo;
+    p.title = tipo === 'ok' ? 'Rede confiável' : 'Rede não confirmada (funcionando mesmo assim)';
+  };
+  fetch('https://api.ipify.org?format=json').then(r => r.json()).then(d => {
+    const ip = ((d && d.ip) || '').trim(); if (!ip) return;
+    if (reg.ok.includes(ip)) return marcar('ok');
+    if (reg.no.includes(ip)) return marcar('no');          // já respondida; segue funcionando
+    const b = document.createElement('div'); b.className = 'rede-aviso';
+    b.innerHTML = `<div class="ra-txt"><b>Rede nova detectada</b><small>Internet: ${ip}</small><span>Esta rede é confiável?</span></div>
+      <div class="ra-bts"><button class="ra-sim">Sim, confiar</button><button class="ra-nao">Não</button></div>`;
+    document.body.appendChild(b);
+    const resp = lista => { reg[lista].push(ip); localStorage.setItem(KEY, JSON.stringify(reg)); b.remove(); marcar(lista === 'ok' ? 'ok' : 'no'); };
+    b.querySelector('.ra-sim').onclick = () => resp('ok');
+    b.querySelector('.ra-nao').onclick = () => resp('no');
+  }).catch(() => {});
+}
+
+resolver(); desenharMenu(); desenhar2(); aplicarCfg(); redeConfiavel();
 if (CFG.tv) conectar();
 </script>
 </body>
