@@ -308,6 +308,7 @@
 </div>
 
 <div id="avisoAj" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;background:#1d4ed8;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;box-shadow:0 6px 20px #0008;cursor:pointer;max-width:92vw;text-align:center"></div>
+<div id="avisoApp" style="display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:51;background:#15803d;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;box-shadow:0 6px 20px #0008;cursor:pointer;max-width:92vw;text-align:center"></div>
 <div id="janCfg" class="janela">
   <div class="caixa cfg">
     <h2>Configurar</h2>
@@ -365,6 +366,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
+const APP_VERSAO = 1;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -575,6 +577,22 @@ if (new URLSearchParams(location.search).get('atualizar') === '1') {
   history.replaceState(null, '', location.pathname);
   setTimeout(() => { if (localStorage.getItem('tv2_token')) atualizarAj(); else avisoAj('Este aparelho não usa o ajudante da TV Philips — nada a atualizar'); }, 800);
 }
+
+// ---------- Atualização do PRÓPRIO painel (app Casa) pela internet ----------
+// O site publica app_versao.json; se este painel estiver mais antigo, mostra o aviso verde (toque = recarrega).
+function confereAppVersao() {
+  fetch('app_versao.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => {
+      if (+j.versao > APP_VERSAO) {
+        const a = $('avisoApp');
+        a.textContent = 'Nova versão do painel disponível — toque para atualizar';
+        a.style.display = '';
+        a.onclick = () => location.reload();
+      }
+    }).catch(() => {});
+}
+confereAppVersao();
 
 function status2() {
   if (!localStorage.getItem('tv2_token')) { estado('Coloque a chave do ajudante em Configurar', 'erro'); return; }
