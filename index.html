@@ -366,7 +366,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 2;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 3;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -754,10 +754,21 @@ function conectar() {
   ws.onerror = () => { if (!abriu) falha(); };
   ws.onclose = () => { pronto = false; if (abriu && !esperar) { estadoS('TV desconectada — reconectando…'); setTimeout(conectar, 3000); } };
 }
+function autorizarCert() { window.open(`https://${TV}:8002/api/v2/`, '_blank'); }
+function jaAutorizei() {
+  esperar = false; aviso('Conectando à TV…'); estadoS('Conectando… aceite o pedido na tela da TV', '');
+  try { if (ws) ws.close(); } catch (e) {}
+  conectar();
+}
 function falha() {
   estadoS('Sem conexão com a TV', 'erro');
-  aviso(`Autorize o certificado da TV: <a href="https://${TV}:8002/api/v2/" target="_blank">abrir</a> → Avançadas → Ir para (não seguro). Depois volte aqui.`);
-  setTimeout(conectar, 8000);
+  const b = 'background:#fff;color:#111;border:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer';
+  aviso(`<b>Primeira vez com esta TV neste aparelho</b> — a TV usa um certificado próprio.`
+    + `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">`
+    + `<button style="${b}" onclick="autorizarCert()">1 · Autorizar certificado</button>`
+    + `<button style="${b}" onclick="jaAutorizei()">2 · Já autorizei — conectar</button></div>`
+    + `<div style="margin-top:6px;font-size:13px;color:#ffd9a0">No aviso do Chrome: <b>Avançado → Ir para ${TV} (não seguro)</b>. Se perguntar sobre <b>dispositivos da rede local</b>, toque em <b>Permitir</b>. Com a TV ligada, aceite o pedido na tela dela com o controle.</div>`);
+  setTimeout(conectar, 15000);
 }
 function enviar(obj) {
   const s = JSON.stringify(obj);
