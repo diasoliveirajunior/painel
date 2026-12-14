@@ -366,7 +366,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 4;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 5;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -725,13 +725,14 @@ document.querySelectorAll('[data-k]').forEach(el => {
 function estadoS(txt, cls) { if (abaAtual === 'vTV') estado(txt, cls); }
 function estado(txt, cls) { $('estado').textContent = txt; $('ponto').className = 'ponto ' + (cls || ''); }
 function aviso(html) { const a = $('aviso'); a.innerHTML = html || ''; a.style.display = html ? 'block' : 'none'; }
+let tvAlcancavel = false;   // true quando a TV responde nesta sessão (= estou no Wi-Fi de casa)
 function conectar() {
   const tk = localStorage.getItem('tv_token');
   const url = `wss://${TV}:8002/api/v2/channels/samsung.remote.control?name=${NOME}` + (tk ? `&token=${tk}` : '');
   pronto = false; esperar = false; estadoS(tk ? 'Conectando à TV…' : 'Aceite o pedido na tela da TV…');
   try { ws = new WebSocket(url); } catch (e) { falha(); return; }
   let abriu = false;
-  ws.onopen = () => { abriu = true; localStorage.setItem('tv_cert_' + TV, '1'); };
+  ws.onopen = () => { abriu = true; tvAlcancavel = true; localStorage.setItem('tv_cert_' + TV, '1'); fecharAvisoRede(); };
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.event === 'ms.channel.connect') {
@@ -812,7 +813,7 @@ $('abrirTuya').addEventListener('click', () => {
 // confiável; a resposta fica guardada neste navegador. Recurso do dono (só quando o modo notebook
 // está ligado). NÃO envia nenhum dado pessoal: api.ipify.org só devolve o próprio IP.
 function redeConfiavel() {
-  if (!CFG.macro) return;
+  if (!CFG.tv) return;   // sem TV configurada não dá pra sondar a rede de casa
   if (!document.getElementById('redeCss')) {
     const st = document.createElement('style'); st.id = 'redeCss';
     st.textContent = `
@@ -832,27 +833,19 @@ function redeConfiavel() {
       .rede-ponto.no{background:#c58a2e;box-shadow:0 0 7px #c58a2e}`;
     document.head.appendChild(st);
   }
-  const KEY = 'redes_conf';
-  const reg = Object.assign({ ok: [], no: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
-  const marcar = tipo => {
-    let p = document.getElementById('redePonto');
-    if (!p) { p = document.createElement('div'); p.id = 'redePonto'; document.querySelector('header').appendChild(p); }
-    p.className = 'rede-ponto ' + tipo;
-    p.title = tipo === 'ok' ? 'Rede confiável' : 'Rede não confirmada (funcionando mesmo assim)';
-  };
-  fetch('https://api.ipify.org?format=json').then(r => r.json()).then(d => {
-    const ip = ((d && d.ip) || '').trim(); if (!ip) return;
-    if (reg.ok.includes(ip)) return marcar('ok');
-    if (reg.no.includes(ip)) return marcar('no');          // já respondida; segue funcionando
-    const b = document.createElement('div'); b.className = 'rede-aviso';
-    b.innerHTML = `<div class="ra-txt"><b>Rede nova detectada</b><small>Internet: ${ip}</small><span>Esta rede é confiável?</span></div>
-      <div class="ra-bts"><button class="ra-sim">Sim, confiar</button><button class="ra-nao">Não</button></div>`;
+  // Sinal confiável de "estou no Wi-Fi de casa" = a TV responde. Se em ~9 s a TV
+  // não abriu conexão nesta sessão, provavelmente é outro Wi-Fi (ou a TV desligada).
+  setTimeout(() => {
+    if (tvAlcancavel || document.getElementById('redeErr')) return;
+    const b = document.createElement('div'); b.id = 'redeErr'; b.className = 'rede-aviso';
+    b.innerHTML = `<div class="ra-txt"><b>Você pode estar em outro Wi-Fi</b><span>Os aparelhos de casa não respondem. Confirme que a TV está ligada e que este aparelho está no Wi-Fi de casa.</span></div>`
+      + `<div class="ra-bts"><button class="ra-sim">Tentar de novo</button><button class="ra-nao">Fechar</button></div>`;
     document.body.appendChild(b);
-    const resp = lista => { reg[lista].push(ip); localStorage.setItem(KEY, JSON.stringify(reg)); b.remove(); marcar(lista === 'ok' ? 'ok' : 'no'); };
-    b.querySelector('.ra-sim').onclick = () => resp('ok');
-    b.querySelector('.ra-nao').onclick = () => resp('no');
-  }).catch(() => {});
+    b.querySelector('.ra-sim').onclick = () => { fecharAvisoRede(); try { if (ws) ws.close(); } catch (e) {} conectar(); redeConfiavel(); };
+    b.querySelector('.ra-nao').onclick = fecharAvisoRede;
+  }, 9000);
 }
+function fecharAvisoRede() { const e = document.getElementById('redeErr'); if (e) e.remove(); }
 
 resolver(); desenharMenu(); desenhar2(); aplicarCfg(); redeConfiavel();
 if (CFG.tv) conectar();
