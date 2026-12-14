@@ -366,7 +366,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 3;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 4;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -731,7 +731,7 @@ function conectar() {
   pronto = false; esperar = false; estadoS(tk ? 'Conectando à TV…' : 'Aceite o pedido na tela da TV…');
   try { ws = new WebSocket(url); } catch (e) { falha(); return; }
   let abriu = false;
-  ws.onopen = () => { abriu = true; };
+  ws.onopen = () => { abriu = true; localStorage.setItem('tv_cert_' + TV, '1'); };
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.event === 'ms.channel.connect') {
@@ -763,11 +763,18 @@ function jaAutorizei() {
 function falha() {
   estadoS('Sem conexão com a TV', 'erro');
   const b = 'background:#fff;color:#111;border:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer';
-  aviso(`<b>Primeira vez com esta TV neste aparelho</b> — a TV usa um certificado próprio.`
-    + `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">`
-    + `<button style="${b}" onclick="autorizarCert()">1 · Autorizar certificado</button>`
-    + `<button style="${b}" onclick="jaAutorizei()">2 · Já autorizei — conectar</button></div>`
-    + `<div style="margin-top:6px;font-size:13px;color:#ffd9a0">No aviso do Chrome: <b>Avançado → Ir para ${TV} (não seguro)</b>. Se perguntar sobre <b>dispositivos da rede local</b>, toque em <b>Permitir</b>. Com a TV ligada, aceite o pedido na tela dela com o controle.</div>`);
+  if (localStorage.getItem('tv_cert_' + TV)) {
+    // Este aparelho já autorizou o certificado antes — não repetir o tutorial de primeira vez.
+    aviso(`<b>TV sem resposta</b> — ligue a TV e confirme que ela está no mesmo Wi-Fi. O certificado deste aparelho já está autorizado.`
+      + `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">`
+      + `<button style="${b}" onclick="jaAutorizei()">Tentar de novo</button></div>`);
+  } else {
+    aviso(`<b>Primeira vez com esta TV neste aparelho</b> — a TV usa um certificado próprio.`
+      + `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">`
+      + `<button style="${b}" onclick="autorizarCert()">1 · Autorizar certificado</button>`
+      + `<button style="${b}" onclick="jaAutorizei()">2 · Já autorizei — conectar</button></div>`
+      + `<div style="margin-top:6px;font-size:13px;color:#ffd9a0">No aviso do Chrome: <b>Avançado → Ir para ${TV} (não seguro)</b>. Se perguntar sobre <b>dispositivos da rede local</b>, toque em <b>Permitir</b>. Com a TV ligada, aceite o pedido na tela dela com o controle.</div>`);
+  }
   setTimeout(conectar, 15000);
 }
 function enviar(obj) {
