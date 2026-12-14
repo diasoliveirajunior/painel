@@ -360,13 +360,13 @@
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
 const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
-const CFG = Object.assign({ tv: true, tv2: true, robo: false, cam: false, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115', macro: false, macroUrl: 'http://192.168.1.106:8193' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
+const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115', macro: false, macroUrl: 'http://192.168.1.106:8193' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 if (CFG.nTV2 === 'TV 2') CFG.nTV2 = 'TV Philips';   // nome antigo salvo
 const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... liga o botão Macro (p/ FullScreendy)
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 1;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 2;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
