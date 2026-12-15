@@ -52,7 +52,9 @@
   }
   // Aberto pelo ícone instalado → vai direto pro Controle Notebook.
   // Aberto no navegador (para instalar) → fica esta tela com o botão.
-  if (instalado()) location.replace(casca);
+  // ?noredir na URL força ficar nesta tela (alguns Chrome dão instalado()=true numa aba normal,
+  // o que atrapalharia a instalação). O app instalado abre index.html sem o parâmetro e redireciona normal.
+  if (instalado() && location.search.indexOf('noredir') < 0) location.replace(casca);
 </script>
 </body>
 </html>
