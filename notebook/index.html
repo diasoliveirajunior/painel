@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notebook</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notebook">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; background: #121212; color: #e8eaed;
+    font-family: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; text-align: center; padding: 24px; }
+  .ico { width: 116px; height: 116px; border-radius: 26px; }
+  h1 { font-size: 20px; font-weight: 700; margin: 0; }
+  p { color: #9aa3ad; font-size: 14px; margin: 0; max-width: 300px; line-height: 1.5; }
+  a.btn { margin-top: 4px; background: #00e5ff; color: #06232a; font-weight: 700;
+    text-decoration: none; padding: 14px 24px; border-radius: 14px; font-size: 15px; }
+  a.btn:active { filter: brightness(.92); }
+  .dica { position: fixed; bottom: 16px; left: 0; right: 0; color: #6b727b; font-size: 12px; padding: 0 16px; }
+</style>
+</head>
+<body>
+  <img class="ico" src="icone.png" alt="Notebook">
+  <h1>Controle Notebook</h1>
+  <p id="msg">Abrindo o painel de atalhos do notebook…</p>
+  <a class="btn" id="abrir" href="#">Abrir agora</a>
+  <div class="dica">Para instalar: menu do navegador → “Adicionar à tela inicial”.</div>
+<script>
+  // Endereço do notebook na rede de casa (mesmo padrão do painel Casa).
+  var IP = '192.168.1.106';
+  var deck = 'http://' + IP + ':8193';
+  var casca = 'http://' + IP + ':8787/?deck=' + encodeURIComponent(deck)
+            + '&back=' + encodeURIComponent('https://diasoliveirajunior.github.io/painel/');
+  document.getElementById('abrir').href = casca;
+
+  function instalado() {
+    try {
+      return (window.matchMedia && (
+          matchMedia('(display-mode: standalone)').matches
+          || matchMedia('(display-mode: fullscreen)').matches
+          || matchMedia('(display-mode: minimal-ui)').matches))
+        || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  // Aberto pelo ícone instalado → vai direto pro Controle Notebook.
+  // Aberto no navegador (para instalar) → fica esta tela com o botão.
+  if (instalado()) location.replace(casca);
+</script>
+</body>
+</html>
