@@ -392,7 +392,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 8;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 9;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -498,8 +498,15 @@ $('config').onclick = () => {
 $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
 $('abrirMacro').onclick = () => {
   const deck = CFG.macroUrl || 'http://192.168.1.106:8193';
-  let wrap; try { const u = new URL(deck); wrap = u.protocol + '//' + u.hostname + ':8787/'; } catch (e) { wrap = 'http://192.168.1.106:8787/'; }
-  location.href = wrap + '?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
+  let host = '192.168.1.106'; try { host = new URL(deck).hostname; } catch (e) {}
+  const q = '?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
+  const casca = 'http://' + host + ':8787/' + q;
+  // No tablet (Fully instalado) abre a casca EM TELA CHEIA pelo Fully; em quem não tem Fully
+  // (celular) o browser_fallback_url cai na casca no Chrome. Assim não vira aba com barras.
+  const intent = 'intent://' + host + ':8787/' + q
+    + '#Intent;scheme=http;package=de.ozerov.fully;component=de.ozerov.fully/.MainActivity;'
+    + 'S.browser_fallback_url=' + encodeURIComponent(casca) + ';end';
+  location.href = intent;
 };
 $('linkCert').onclick = ev => { ev.preventDefault(); abrirCertURL(($('ipTV').value || TV).trim()); };
 $('cfgSalvar').onclick = () => {
@@ -873,10 +880,10 @@ function redeConfiavel() {
   if (!document.getElementById('redeCss')) {
     const st = document.createElement('style'); st.id = 'redeCss';
     st.textContent = `
-      .rede-aviso{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;max-width:94%;display:flex;gap:16px;align-items:center;
+      .rede-aviso{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;max-width:94%;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;align-items:center;
         background:#17120c;border:1px solid #c58a2e;border-radius:16px;padding:12px 16px;box-shadow:0 10px 34px #000b;animation:raIn .25s ease}
       @keyframes raIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
-      .rede-aviso .ra-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+      .rede-aviso .ra-txt{display:flex;flex-direction:column;gap:1px;flex:1 1 220px;min-width:180px}
       .rede-aviso .ra-txt b{color:#f0c072;font-size:15px}
       .rede-aviso .ra-txt small{color:var(--sub,#8b93a0);font-size:12px}
       .rede-aviso .ra-txt span{color:#fff;font-size:14px;margin-top:2px}
@@ -904,6 +911,12 @@ function redeConfiavel() {
 function fecharAvisoRede() { const e = document.getElementById('redeErr'); if (e) e.remove(); }
 
 resolver(); desenharMenu(); desenhar2(); montarSeletorTV(); aplicarCfg(); redeConfiavel();
+
+// Reconexão automática: trocar de banda (Jr&Dri <-> Jr&Dri_5G) derruba o WebSocket.
+// Ao voltar a rede ou ao reabrir o app, religa na TV sozinho — sem depender do aviso.
+function religarSeCair() { if (!CFG.tv || pronto) return; try { if (ws) ws.close(); } catch (e) {} conectar(); }
+window.addEventListener('online', religarSeCair);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) religarSeCair(); });
 if (CFG.tv) conectar();
 </script>
 </body>
