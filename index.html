@@ -392,7 +392,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 9;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 10;  // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -499,14 +499,10 @@ $('cfgFechar').onclick = () => $('janCfg').classList.remove('aberta');
 $('abrirMacro').onclick = () => {
   const deck = CFG.macroUrl || 'http://192.168.1.106:8193';
   let host = '192.168.1.106'; try { host = new URL(deck).hostname; } catch (e) {}
-  const q = '?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
-  const casca = 'http://' + host + ':8787/' + q;
-  // No tablet (Fully instalado) abre a casca EM TELA CHEIA pelo Fully; em quem não tem Fully
-  // (celular) o browser_fallback_url cai na casca no Chrome. Assim não vira aba com barras.
-  const intent = 'intent://' + host + ':8787/' + q
-    + '#Intent;scheme=http;package=de.ozerov.fully;component=de.ozerov.fully/.MainActivity;'
-    + 'S.browser_fallback_url=' + encodeURIComponent(casca) + ';end';
-  location.href = intent;
+  const casca = 'http://' + host + ':8787/?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
+  // Navegação direta. No TABLET o painel roda DENTRO do Fully, então isto abre a casca
+  // em tela cheia no próprio Fully (sem seletor, sem barras). No celular (WebAPK) abre no Chrome.
+  location.href = casca;
 };
 $('linkCert').onclick = ev => { ev.preventDefault(); abrirCertURL(($('ipTV').value || TV).trim()); };
 $('cfgSalvar').onclick = () => {
