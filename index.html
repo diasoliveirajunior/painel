@@ -396,7 +396,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 11;  // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 12;  // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -622,7 +622,9 @@ function confereAppVersao() {
         const a = $('avisoApp');
         a.textContent = 'Nova versão do painel disponível — toque para atualizar';
         a.style.display = '';
-        a.onclick = () => location.reload();
+        // Recarrega furando o cache: o Fully guarda o HTML, e reload puro traz a versão velha.
+        // Mudar a URL (?v=<versao>) obriga a baixar o HTML novo. Preserva ?macro=1 etc.
+        a.onclick = () => { const u = new URL(location.href); u.searchParams.set('v', j.versao); location.replace(u.href); };
       }
     }).catch(() => {});
 }
