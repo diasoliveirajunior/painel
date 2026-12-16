@@ -19,6 +19,12 @@
   .abas { display:flex; gap:6px; background:#1a1c20; border:1px solid var(--borda); border-radius:16px; padding:4px; }
   .aba { padding:8px 22px; border-radius:12px; font-size:17px; font-weight:700; color:var(--sub); cursor:pointer; }
   .aba.ativa { background:#2d3139; color:var(--txt); }
+  /* seletor entre TVs Samsung (QLED / 49) — só aparece na aba TV quando há mais de uma */
+  #seletorTV { gap:8px; flex:none; }
+  #seletorTV .tvpick { padding:8px 18px; border-radius:14px; border:1px solid var(--borda); background:var(--tile);
+    color:var(--sub); font-size:16px; font-weight:700; cursor:pointer; }
+  #seletorTV .tvpick.sel { background:#2d3139; color:var(--txt); border-color:#4a505a; }
+  #seletorTV .tvpick:active { filter:brightness(1.3); }
   .estado { display:flex; align-items:center; gap:8px; font-size:15px; color:var(--sub); }
   .ponto { width:12px; height:12px; border-radius:50%; background:var(--alerta); }
   .ponto.ok { background:var(--ok); } .ponto.erro { background:var(--erro); }
@@ -185,6 +191,8 @@
     <div id="abrirMacro" class="btn-editar" style="display:none" title="Abrir o Macro Deck (notebook)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><span>Controle Notebook</span></div>
     <div id="config" class="btn-editar" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
   </header>
+
+  <div id="seletorTV" style="display:none"></div>
 
   <!-- ================= TV ================= -->
   <div id="vTV" class="vista ativa">
@@ -359,14 +367,32 @@
 // Orientação: segue a rotação automática do aparelho (sem trava).
 // Painel Casa — controla a TV Samsung direto pela rede de casa (sem notebook, sem nuvem).
 // wss://IP:8002 com token: a TV pediu permissão uma vez; o token fica só neste navegador (localStorage).
-const TV = localStorage.getItem('tv_ip') || '192.168.1.134';
+// Lista de TVs Samsung controladas (todas na mesma rede de casa). O seletor na aba "TV" alterna entre elas.
+const TVS = (() => {
+  let L = null; try { L = JSON.parse(localStorage.getItem('tvs') || 'null'); } catch (e) {}
+  if (!Array.isArray(L) || !L.length) L = [
+    { nome: '55" QLED', ip: localStorage.getItem('tv_ip') || '192.168.1.134' },
+    { nome: '49"',      ip: '192.168.1.103' }
+  ];
+  return L;
+})();
+let tvSel = Math.min(Math.max(0, +(localStorage.getItem('tv_sel') || 0) || 0), TVS.length - 1);
+let TV = TVS[tvSel].ip;
+// chaves por-IP (token, apps e menu são de cada TV)
+const kTok = ip => 'tv_token_' + ip, kApps = ip => 'tv_apps_' + ip, kMenu = ip => 'menu_' + ip;
+// Migração única: token/apps/menu antigos (quando só havia 1 TV) viram os da 1ª TV, pra não re-autorizar a QLED.
+(function () {
+  const ip0 = TVS[0].ip;
+  const mig = (velho, novo) => { const v = localStorage.getItem(velho); if (v != null && localStorage.getItem(novo) == null) localStorage.setItem(novo, v); };
+  mig('tv_token', kTok(ip0)); mig('tv_apps', kApps(ip0)); mig('menu', kMenu(ip0));
+})();
 const CFG = Object.assign({ tv: true, tv2: true, robo: true, cam: true, nTV: 'TV', nTV2: 'TV Philips', nCam: 'Garagem', ipCam: '192.168.1.115', macro: false, macroUrl: 'http://192.168.1.106:8193' }, JSON.parse(localStorage.getItem('cfg') || '{}'));
 if (CFG.nTV2 === 'TV 2') CFG.nTV2 = 'TV Philips';   // nome antigo salvo
 const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... liga o botão Macro (p/ FullScreendy)
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 5;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 6;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -392,12 +418,12 @@ const EXTRAS = [ { nome: 'HDMI 1', tecla: 'KEY_HDMI1' }, { nome: 'HDMI 2', tecla
   { nome: 'Claro TV', id: '3202209028511' }, { nome: 'Apple TV', id: '3201807016597' },
   { nome: 'Mercado Play', id: '3202502038731' }, { nome: 'Globoplay', id: '3202501038112' } ];
 
-let menu = JSON.parse(localStorage.getItem('menu') || 'null') || PADRAO.map(x => ({ ...x }));
-let instalados = JSON.parse(localStorage.getItem('tv_apps') || '[]');   // [{id, nome}]
+let menu = JSON.parse(localStorage.getItem(kMenu(TV)) || 'null') || PADRAO.map(x => ({ ...x }));
+let instalados = JSON.parse(localStorage.getItem(kApps(TV)) || '[]');   // [{id, nome}]
 let editando = false;
 
 function cor(nome) { for (const [re, c] of CORES) if (re.test(nome)) return c; return '#2b3038;border:1px solid #4a505a'; }
-function salvar() { localStorage.setItem('menu', JSON.stringify(menu)); }
+function salvar() { localStorage.setItem(kMenu(TV), JSON.stringify(menu)); }
 function resolver() {          // preenche IDs dos itens "busca" (lista da TV ou catálogo conhecido)
   let mudou = false;
   menu.forEach(m => { if (!m.id && !m.tecla) { const e = EXTRAS.find(x => x.id && x.nome.toLowerCase() === m.nome.toLowerCase()); if (e) { m.id = e.id; mudou = true; } } });
@@ -448,6 +474,7 @@ document.querySelectorAll('.aba').forEach(a => a.onclick = () => {
   $('editar').style.visibility = a.dataset.vista === 'vTV' || a.dataset.vista === 'vTV2' ? 'visible' : 'hidden';
   localStorage.setItem('aba', a.id); abaAtual = a.dataset.vista;
   $('buscar').style.display = abaAtual === 'vTV2' ? '' : 'none';
+  $('seletorTV').style.display = (abaAtual === 'vTV' && TVS.length > 1) ? 'flex' : 'none';
   if (abaAtual === 'vTV2') status2();
   else if (abaAtual === 'vTV' && CFG.tv) estado(pronto ? 'TV conectada' : 'Conectando à TV…', pronto ? 'ok' : '');
   else estado('');
@@ -483,7 +510,7 @@ $('cfgSalvar').onclick = () => {
   localStorage.setItem('cfg', JSON.stringify(CFG));
   const tk2 = $('tkTV2').value.trim(); if (tk2) localStorage.setItem('tv2_token', tk2); else localStorage.removeItem('tv2_token');
   const ip = $('ipTV').value.trim();
-  if (ip && ip !== TV) { localStorage.setItem('tv_ip', ip); localStorage.removeItem('tv_token'); location.reload(); return; }
+  if (ip && ip !== TV) { TVS[tvSel].ip = ip; localStorage.setItem('tvs', JSON.stringify(TVS)); location.reload(); return; }
   $('janCfg').classList.remove('aberta'); aplicarCfg();
 };
 function abrirAppAndroid(pacote) {
@@ -726,8 +753,30 @@ function estadoS(txt, cls) { if (abaAtual === 'vTV') estado(txt, cls); }
 function estado(txt, cls) { $('estado').textContent = txt; $('ponto').className = 'ponto ' + (cls || ''); }
 function aviso(html) { const a = $('aviso'); a.innerHTML = html || ''; a.style.display = html ? 'block' : 'none'; }
 let tvAlcancavel = false;   // true quando a TV responde nesta sessão (= estou no Wi-Fi de casa)
+// ---------- seletor entre as TVs Samsung ----------
+function montarSeletorTV() {
+  const box = $('seletorTV'); if (!box) return;
+  box.innerHTML = '';
+  TVS.forEach((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tvpick' + (i === tvSel ? ' sel' : '');
+    el.textContent = t.nome;
+    el.addEventListener('click', () => trocarTV(i)); toque(el);
+    box.appendChild(el);
+  });
+}
+function trocarTV(i) {
+  if (i === tvSel || i < 0 || i >= TVS.length) return;
+  try { if (ws) ws.close(); } catch (e) {}
+  tvSel = i; TV = TVS[i].ip; localStorage.setItem('tv_sel', i);
+  menu = JSON.parse(localStorage.getItem(kMenu(TV)) || 'null') || PADRAO.map(x => ({ ...x }));
+  instalados = JSON.parse(localStorage.getItem(kApps(TV)) || '[]');
+  pronto = false; esperar = false; fila = []; tvAlcancavel = false;
+  resolver(); desenharMenu(); montarSeletorTV(); fecharAvisoRede(); aviso('');
+  estadoS('Conectando à ' + TVS[i].nome + '…'); conectar();
+}
 function conectar() {
-  const tk = localStorage.getItem('tv_token');
+  const tk = localStorage.getItem(kTok(TV));
   const url = `wss://${TV}:8002/api/v2/channels/samsung.remote.control?name=${NOME}` + (tk ? `&token=${tk}` : '');
   pronto = false; esperar = false; estadoS(tk ? 'Conectando à TV…' : 'Aceite o pedido na tela da TV…');
   try { ws = new WebSocket(url); } catch (e) { falha(); return; }
@@ -736,7 +785,7 @@ function conectar() {
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.event === 'ms.channel.connect') {
-      if (m.data && m.data.token) localStorage.setItem('tv_token', m.data.token);
+      if (m.data && m.data.token) localStorage.setItem(kTok(TV), m.data.token);
       pronto = true; aviso(''); estadoS('TV conectada', 'ok');
       fila.splice(0).forEach(f => ws.send(f));
       pedirApps();
@@ -744,10 +793,10 @@ function conectar() {
       const d = (m.data && (m.data.data || m.data)) || [];
       if (Array.isArray(d) && d.length) {
         instalados = d.map(a => ({ id: String(a.appId), nome: a.name })).sort((x, y) => x.nome.localeCompare(y.nome));
-        localStorage.setItem('tv_apps', JSON.stringify(instalados)); resolver(); desenharMenu();
+        localStorage.setItem(kApps(TV), JSON.stringify(instalados)); resolver(); desenharMenu();
       }
     } else if (m.event === 'ms.channel.unauthorized') {
-      esperar = true; localStorage.removeItem('tv_token'); estadoS('TV recusou — toque em TV para pedir de novo', 'erro');
+      esperar = true; localStorage.removeItem(kTok(TV)); estadoS('TV recusou — toque em TV para pedir de novo', 'erro');
     } else if (m.event === 'ms.channel.timeOut') {
       esperar = true; estadoS('Ligue a TV e toque em TV para autorizar', 'erro');
     }
@@ -847,7 +896,7 @@ function redeConfiavel() {
 }
 function fecharAvisoRede() { const e = document.getElementById('redeErr'); if (e) e.remove(); }
 
-resolver(); desenharMenu(); desenhar2(); aplicarCfg(); redeConfiavel();
+resolver(); desenharMenu(); desenhar2(); montarSeletorTV(); aplicarCfg(); redeConfiavel();
 if (CFG.tv) conectar();
 </script>
 </body>
