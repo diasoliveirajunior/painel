@@ -392,7 +392,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 6;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 7;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
@@ -501,7 +501,7 @@ $('abrirMacro').onclick = () => {
   let wrap; try { const u = new URL(deck); wrap = u.protocol + '//' + u.hostname + ':8787/'; } catch (e) { wrap = 'http://192.168.1.106:8787/'; }
   location.href = wrap + '?deck=' + encodeURIComponent(deck) + '&back=' + encodeURIComponent(location.href);
 };
-$('linkCert').onclick = ev => { ev.preventDefault(); window.open(`https://${($('ipTV').value || TV).trim()}:8002/api/v2/`, '_blank'); };
+$('linkCert').onclick = ev => { ev.preventDefault(); abrirCertURL(($('ipTV').value || TV).trim()); };
 $('cfgSalvar').onclick = () => {
   Object.assign(CFG, { tv: $('cTV').checked, tv2: $('cTV2').checked, robo: $('cRobo').checked, cam: $('cCam').checked, nCam: $('nCam').value.trim() || 'Garagem', ipCam: $('ipCam').value.trim() || '192.168.1.115',
     nTV: $('nTV').value.trim() || 'TV', nTV2: $('nTV2').value.trim() || 'TV Philips',
@@ -804,7 +804,14 @@ function conectar() {
   ws.onerror = () => { if (!abriu) falha(); };
   ws.onclose = () => { pronto = false; if (abriu && !esperar) { estadoS('TV desconectada — reconectando…'); setTimeout(conectar, 3000); } };
 }
-function autorizarCert() { window.open(`https://${TV}:8002/api/v2/`, '_blank'); }
+function abrirCertURL(ip) {
+  const url = `https://${ip}:8002/api/v2/`;
+  let w = null; try { w = window.open(url, '_blank'); } catch (e) {}
+  // Em quiosque/webview (ex.: tablet com Fully) o popup é bloqueado e window.open volta null/undefined;
+  // aí navega na mesma janela — dá pra aceitar o certificado e voltar com o botão Voltar.
+  if (!w) location.href = url;
+}
+function autorizarCert() { abrirCertURL(TV); }
 function jaAutorizei() {
   esperar = false; aviso('Conectando à TV…'); estadoS('Conectando… aceite o pedido na tela da TV', '');
   try { if (ws) ws.close(); } catch (e) {}
