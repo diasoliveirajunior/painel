@@ -126,7 +126,7 @@
     .estado #estado { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38vw; }
     .btn-editar { padding:8px 10px; }
     .btn-editar span { display:none; }
-    .aviso { order:6; width:100%; }
+    #seletorTV { order:6; width:100%; }
     #vTV, #vTV2 { grid-template-columns:repeat(3,1fr); grid-template-rows:none; grid-auto-rows:auto;
       align-content:start; overflow-y:auto; gap:10px; padding-bottom:6px; }
     .t { font-size:16px; border-radius:18px; }
@@ -183,16 +183,16 @@
   <header>
     <h1>Casa</h1>
     <div class="abas"><div class="aba ativa" data-vista="vTV" id="abaTV">TV</div><div class="aba" data-vista="vTV2" id="abaTV2">TV Philips</div><div class="aba" data-vista="vRobo" id="abaRobo">Robô</div><div class="aba" data-vista="vCam" id="abaCam">Câmera</div></div>
+    <div id="seletorTV" style="display:none"></div>
     <div class="estado"><span id="ponto" class="ponto"></span><span id="estado">Conectando à TV…</span></div>
     <div class="esp"></div>
-    <div id="aviso" class="aviso"></div>
     <div id="editar" class="btn-editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Editar</span></div>
     <div id="buscar" class="btn-editar" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Pesquisar</span></div>
     <div id="abrirMacro" class="btn-editar" style="display:none" title="Abrir o Macro Deck (notebook)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><span>Controle Notebook</span></div>
     <div id="config" class="btn-editar" title="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
   </header>
 
-  <div id="seletorTV" style="display:none"></div>
+  <div id="aviso" class="aviso"></div>
 
   <!-- ================= TV ================= -->
   <div id="vTV" class="vista ativa">
@@ -392,7 +392,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 7;   // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 8;   // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
