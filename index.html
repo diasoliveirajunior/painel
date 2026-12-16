@@ -176,6 +176,10 @@
     .info { font-size:14px; padding:12px 14px; }
     .caixa { max-height:94vh; }
   }
+  /* ===== Tablet (<=1366px): botões do cabeçalho só com ícone, p/ Controle Notebook não cortar ===== */
+  @media (max-width:1366px) {
+    .btn-editar span { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -392,7 +396,7 @@ const _qp = new URLSearchParams(location.search);   // ?macro=1&macrourl=... lig
 if (_qp.get('macro') === '1') { CFG.macro = true; if (_qp.get('macrourl')) CFG.macroUrl = _qp.get('macrourl'); }
 const NOME = btoa('Painel Casa');
 const $ = id => document.getElementById(id);
-const APP_VERSAO = 10;  // versão deste painel; subir junto com app_versao.json a cada publicação
+const APP_VERSAO = 11;  // versão deste painel; subir junto com app_versao.json a cada publicação
 let ws = null, pronto = false, fila = [], esperar = false, abaAtual = '';
 
 // ---------- catálogo e cores ----------
